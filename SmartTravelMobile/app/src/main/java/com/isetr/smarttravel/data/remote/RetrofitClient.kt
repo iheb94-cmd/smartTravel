@@ -11,8 +11,10 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
 
     //const val BASE_URL = "http://10.0.2.2:8081/"
-    const val BASE_URL = "http://192.168.1.2:8081/"
-    //const val BASE_URL = "http://192.168.137.1:8081/"
+    //const val BASE_URL = "http://172.16.18.40:8081/"
+    const val BASE_URL = "http://192.168.1.6:8081/"
+
+    val paymentApi: PaymentApi by lazy { retrofit.create(PaymentApi::class.java) }
 
 
     private lateinit var appContext: Context
@@ -34,7 +36,7 @@ object RetrofitClient {
                 chain.proceed(request)
             }
             .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
+                level = HttpLoggingInterceptor.Level.BASIC
             })
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)

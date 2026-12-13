@@ -22,6 +22,20 @@
     </fragment>
 
     <fragment
+        android:id="@+id/reservationConfigFragment"
+        android:name="com.isetr.smarttravel.ui.offers.ReservationConfigFragment"
+        android:label="Configuration de la réservation">
+        <argument
+            android:name="offreId"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/paiementCarteFragment"
+        android:name="com.isetr.smarttravel.ui.offers.PaiementCarteFragment"
+        android:label="Paiement sécurisé" />
+
+    <fragment
         android:id="@+id/registerFragment"
         android:name="com.isetr.smarttravel.ui.auth.RegisterFragment"
         android:label="Inscription">
@@ -41,7 +55,6 @@
             app:destination="@id/registerFragment"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
-        <!-- التعديل هنا: بعد الـ Login يرجع للـ offersFragment ويمسح الـ loginFragment من الـ back stack -->
         <action
             android:id="@+id/action_login_to_home"
             app:destination="@id/offersFragment"
@@ -51,8 +64,6 @@
             android:id="@+id/action_login_to_forgot"
             app:destination="@id/forgotPasswordFragment" />
     </fragment>
-
-
 
     <fragment
         android:id="@+id/forgotPasswordFragment"
@@ -73,4 +84,18 @@
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
+
+    <fragment
+        android:id="@+id/paymentResultFragment"
+        android:name="com.isetr.smarttravel.ui.payment.PaymentResultFragment"
+        android:label="Paiement">
+        <argument
+            android:name="paymentRef"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/mesReservationsFragment"
+        android:name="com.isetr.smarttravel.ui.payment.MesReservationsFragment"
+        android:label="Mes réservations" />
 </navigation>
