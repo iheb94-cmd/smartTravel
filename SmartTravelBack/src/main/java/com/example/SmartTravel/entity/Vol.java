@@ -6,6 +6,8 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Entity
@@ -59,4 +61,6 @@ public class Vol {
     @ManyToOne(optional = false)
     @JoinColumn(name = "agent_id", nullable = false)
     private User agent;
+    @OneToMany(mappedBy = "vol", cascade = CascadeType.REMOVE)
+    private List<Offre> offres = new ArrayList<>();
 }

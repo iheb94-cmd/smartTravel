@@ -2,7 +2,7 @@
 package com.example.SmartTravel.service;
 
 import com.example.SmartTravel.dto.CircuitDto;
-import com.example.SmartTravel.dto.CircuitMapper;
+import com.example.SmartTravel.mapper.CircuitMapper;
 import com.example.SmartTravel.entity.Circuit;
 import com.example.SmartTravel.entity.User;
 import com.example.SmartTravel.repository.CircuitRepository;

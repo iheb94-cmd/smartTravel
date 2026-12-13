@@ -1,6 +1,6 @@
+package com.example.SmartTravel.mapper;
 
-package com.example.SmartTravel.dto;
-
+import com.example.SmartTravel.dto.CircuitDto;
 import com.example.SmartTravel.entity.Circuit;
 
 public class CircuitMapper {
