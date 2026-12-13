@@ -1,4 +1,3 @@
-
 package com.example.SmartTravel.entity;
 
 import com.example.SmartTravel.enums.StatutOffre;
@@ -21,18 +20,15 @@ public class Offre {
     @Column(name = "nom_offre", nullable = false, length = 150)
     private String nomOffre;
 
-    // Un vol obligatoire par offre
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vol_id", nullable = false)
     private Vol vol;
 
-    // Un hôtel obligatoire par offre
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "hotel_id", nullable = false)
     private Hotel hotel;
 
-    // Un circuit obligatoire par offre
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "circuit_id", nullable = false)
     private Circuit circuit;
 
@@ -52,8 +48,7 @@ public class Offre {
     @Column(nullable = false, length = 20)
     private StatutOffre statut;
 
-    // Agent qui a créé l'offre
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "agent_id", nullable = false)
     private User agent;
 }
