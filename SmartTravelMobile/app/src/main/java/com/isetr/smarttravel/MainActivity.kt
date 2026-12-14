@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.navigation.fragment.NavHostFragment
 import com.isetr.smarttravel.data.local.SessionManager
+import com.isetr.smarttravel.data.remote.RetrofitClient
 
 class MainActivity : AppCompatActivity() {
 
@@ -20,10 +21,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RetrofitClient.init(applicationContext)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        // ربط الـ Views
+        btnGlobalAuth = findViewById(R.id.btnGlobalAuth)
+        appBarLayout = findViewById(R.id.appBarLayout)
+
+        
         btnGlobalAuth = findViewById(R.id.btnGlobalAuth)
         appBarLayout = findViewById(R.id.appBarLayout)
 
@@ -45,7 +50,6 @@ class MainActivity : AppCompatActivity() {
         val graph = navController.navInflater.inflate(R.navigation.nav_graph)
         navController.graph = graph
 
-        // مراقبة تغيير الشاشات (تحديث الزر + إخفاء/إظهار الـ AppBar في صفحة الـ Login)
         navController.addOnDestinationChangedListener { _, destination, _ ->
             updateAuthButtonState()
 

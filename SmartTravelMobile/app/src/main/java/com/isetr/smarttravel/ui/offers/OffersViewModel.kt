@@ -1,5 +1,10 @@
 package com.isetr.smarttravel.ui.offers
 
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.isetr.smarttravel.data.model.Offre
+import com.isetr.smarttravel.data.repository.OffreRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.isetr.smarttravel.data.model.Offre
@@ -11,6 +16,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
+
+class OffersViewModel(
+    private val repository: OffreRepository = OffreRepository()
+) : ViewModel() {
 
 class OffersViewModel : ViewModel() {
 
@@ -45,6 +56,19 @@ class OffersViewModel : ViewModel() {
         viewModelScope.launch {
             _offres.value = UiState.Loading
             _offres.value = try {
+                UiState.Success(repository.getOffres())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                Log.e("OFFERS_VM", "Network error loading offers", e)
+                UiState.Error("Impossible de joindre le serveur. Vérifiez votre connexion.")
+            } catch (e: Exception) {
+                Log.e("OFFERS_VM", "Error loading offers", e)
+                UiState.Error(e.localizedMessage ?: "Impossible de charger les offres")
+            }
+        }
+    }
+}
                 UiState.Success(RetrofitClient.offerApi.getOffres())
             } catch (e: Exception) {
                 UiState.Error("Impossible de charger les offres")
