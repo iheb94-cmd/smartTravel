@@ -19,4 +19,6 @@ class OffreRepository(private val api: OfferApi = RetrofitClient.offerApi) {
     suspend fun getCircuit(id: Int): Circuit {
         return api.getCircuit(id)
     }
+    suspend fun getOffres() = api.getOffres()
+    suspend fun getOffre(id: Int) = api.getOffre(id)
 }

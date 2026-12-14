@@ -71,3 +71,5 @@ class PaymentRepository(private val api: PaymentApi = RetrofitClient.paymentApi)
         null
     }
 }
+class PaymentRepository {
+}

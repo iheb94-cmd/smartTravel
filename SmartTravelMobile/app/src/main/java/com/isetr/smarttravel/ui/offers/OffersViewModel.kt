@@ -5,6 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.isetr.smarttravel.data.model.Offre
 import com.isetr.smarttravel.data.repository.OffreRepository
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.isetr.smarttravel.data.model.Offre
+import com.isetr.smarttravel.data.remote.RetrofitClient
 import com.isetr.smarttravel.ui.auth.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,6 +22,8 @@ import kotlin.coroutines.cancellation.CancellationException
 class OffersViewModel(
     private val repository: OffreRepository = OffreRepository()
 ) : ViewModel() {
+
+class OffersViewModel : ViewModel() {
 
     private val _offres = MutableStateFlow<UiState<List<Offre>>>(UiState.Loading)
     private val _query = MutableStateFlow("")
@@ -59,6 +65,13 @@ class OffersViewModel(
             } catch (e: Exception) {
                 Log.e("OFFERS_VM", "Error loading offers", e)
                 UiState.Error(e.localizedMessage ?: "Impossible de charger les offres")
+            }
+        }
+    }
+}
+                UiState.Success(RetrofitClient.offerApi.getOffres())
+            } catch (e: Exception) {
+                UiState.Error("Impossible de charger les offres")
             }
         }
     }

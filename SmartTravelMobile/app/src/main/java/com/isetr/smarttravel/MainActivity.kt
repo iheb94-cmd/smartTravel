@@ -28,6 +28,11 @@ class MainActivity : AppCompatActivity() {
         btnGlobalAuth = findViewById(R.id.btnGlobalAuth)
         appBarLayout = findViewById(R.id.appBarLayout)
 
+        
+        btnGlobalAuth = findViewById(R.id.btnGlobalAuth)
+        appBarLayout = findViewById(R.id.appBarLayout)
+
+        // Insets: status bar fil AppBar, clavier / nav bar fil bottom
         val baseTop = appBarLayout.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

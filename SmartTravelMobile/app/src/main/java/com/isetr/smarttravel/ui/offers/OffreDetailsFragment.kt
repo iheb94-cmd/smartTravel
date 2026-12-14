@@ -17,10 +17,13 @@ import coil.load
 import com.isetr.smarttravel.R
 import com.isetr.smarttravel.data.local.SessionManager
 import com.isetr.smarttravel.data.model.Offre
+import com.isetr.smarttravel.R
+import com.isetr.smarttravel.data.local.SessionManager
 import com.isetr.smarttravel.data.remote.RetrofitClient
 import com.isetr.smarttravel.databinding.DialogDetailBinding
 import com.isetr.smarttravel.databinding.FragmentOffreDetailsBinding
 import com.isetr.smarttravel.ui.auth.UiState
+import coil.load
 import kotlinx.coroutines.launch
 
 class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
@@ -33,6 +36,7 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
 
     private var currentOffre: Offre? = null
     private var hasHotel: Boolean = false
+    private val offreId by lazy { requireArguments().getInt("offreId") }
 
     private fun imageUrl(path: String?): String? = when {
         path.isNullOrBlank() -> null
@@ -48,6 +52,9 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
         val d = DialogDetailBinding.inflate(layoutInflater)
         d.tvTitle.text = title
 
+    private fun showDetailsDialog(title: String, image: String?, message: String) {
+        val d = DialogDetailBinding.inflate(layoutInflater)
+        d.tvTitle.text = title
         val url = imageUrl(image)
         if (url != null) {
             d.ivImage.load(url)
@@ -111,6 +118,17 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
         }
 
         // ===== DETAILS OFFRE =====
+        d.btnClose.setOnClickListener { dialog.dismiss() }
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val b = FragmentOffreDetailsBinding.bind(view)
+        viewModel.load(offreId)
+
+        b.btnBackToList.setOnClickListener { findNavController().popBackStack() }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.details.collect { state ->
@@ -142,6 +160,11 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                                         "Places : ${o.nombrePlaces}\n" +
                                         "Du ${o.dateDebut} au ${o.dateFin}"
 
+                            b.tvNom.text = o.nomOffre
+                            b.tvStatut.text = "Statut : ${o.statut}"
+                            b.tvGeneral.text = "Prix : ${o.prixTotal} TND\n" +
+                                    "Places : ${o.nombrePlaces}\n" +
+                                    "Du ${o.dateDebut} au ${o.dateFin}"
                             b.tvVol.text = "Vol : ${o.nomVol}"
 
                             // ===== HOTEL =====
@@ -154,6 +177,7 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                                         "Détails indisponibles",
                                         Toast.LENGTH_SHORT
                                     ).show()
+                                    Toast.makeText(requireContext(), "Détails indisponibles", Toast.LENGTH_SHORT).show()
                                 } else {
                                     showDetailsDialog(
                                         h.nom ?: o.nomHotel ?: "Hôtel",
@@ -181,6 +205,7 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                                         "Détails indisponibles",
                                         Toast.LENGTH_SHORT
                                     ).show()
+                                    Toast.makeText(requireContext(), "Détails indisponibles", Toast.LENGTH_SHORT).show()
                                 } else {
                                     showDetailsDialog(
                                         c.titre ?: o.nomCircuit ?: "Circuit",
@@ -208,10 +233,24 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                             ).show()
                         }
 
+
+                            b.btnReserver.setOnClickListener {
+                                if (SessionManager(requireContext()).isLoggedIn()) {
+                                    Toast.makeText(requireContext(), "Réserver : ${o.nomOffre}", Toast.LENGTH_SHORT).show()
+                                    // TODO: appel API réservation
+                                } else {
+                                    Toast.makeText(requireContext(), "Connectez-vous pour réserver", Toast.LENGTH_SHORT).show()
+                                    findNavController().navigate(R.id.loginFragment)
+                                }
+                            }
+                        }
+                        is UiState.Error ->
+                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                         else -> {}
                     }
                 }
             }
         }
     }
+}
 }

@@ -19,6 +19,12 @@ object RetrofitClient {
 
     private lateinit var appContext: Context
 
+    const val BASE_URL = "http://192.168.1.2:8081/"
+    //const val BASE_URL = "http://192.168.137.1:8081/"
+
+
+    private lateinit var appContext: Context
+
     fun init(context: Context) {
         appContext = context.applicationContext
     }
@@ -37,6 +43,7 @@ object RetrofitClient {
             }
             .addInterceptor(HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.BASIC
+                level = HttpLoggingInterceptor.Level.BODY
             })
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
