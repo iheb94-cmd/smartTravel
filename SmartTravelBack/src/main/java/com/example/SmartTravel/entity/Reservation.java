@@ -1,3 +1,4 @@
+
 package com.example.SmartTravel.entity;
 
 import com.example.SmartTravel.enums.StatutReservation;
@@ -51,6 +52,7 @@ public class Reservation {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
+
         if (statut == null) {
             statut = StatutReservation.ACTIVE;
         }

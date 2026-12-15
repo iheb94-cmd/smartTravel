@@ -1,37 +1,85 @@
 package com.isetr.smarttravel.ui.offers
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.isetr.smarttravel.data.model.Offre
-import com.isetr.smarttravel.databinding.ItemOffreBinding
+import com.isetr.smarttravel.data.repository.OffreRepository
+import com.isetr.smarttravel.ui.auth.UiState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.io.IOException
 
-class OffreAdapter(
-    private val onDetails: (Offre) -> Unit,
-    private val onReserver: (Offre) -> Unit
-) : ListAdapter<Offre, OffreAdapter.VH>(Diff) {
+class OffersViewModel(
+    private val repository: OffreRepository = OffreRepository()
+) : ViewModel() {
 
-    inner class VH(val b: ItemOffreBinding) : RecyclerView.ViewHolder(b.root)
+    private val _offres =
+        MutableStateFlow<UiState<List<Offre>>>(UiState.Loading)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        VH(ItemOffreBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    private val _query = MutableStateFlow("")
 
-    override fun onBindViewHolder(holder: VH, position: Int) {
-        val o = getItem(position)
-        with(holder.b) {
-            tvNom.text = o.nomOffre
-            tvInfo.text = "${o.nomCircuit} - ${o.nomHotel}"
-            tvDates.text = "${o.dateDebut} → ${o.dateFin}"
-            tvPrix.text = "${o.prixTotal} TND"
-            btnDetails.setOnClickListener { onDetails(o) }
-            btnReserver.setOnClickListener { onReserver(o) }
-        }
+    val offres: StateFlow<UiState<List<Offre>>> =
+        combine(_offres, _query) { state, query ->
+            if (state is UiState.Success && query.isNotBlank()) {
+                val q = query.trim().lowercase()
+
+                UiState.Success(
+                    state.data.filter { o ->
+                        listOf(
+                            o.nomOffre,
+                            o.nomVol,
+                            o.nomHotel,
+                            o.nomCircuit,
+                            o.dateDebut,
+                            o.dateFin,
+                            o.nombrePlaces.toString(),
+                            o.prixTotal.toString(),
+                            o.statut
+                        ).any { it?.lowercase()?.contains(q) == true }
+                    }
+                )
+            } else {
+                state
+            }
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            UiState.Loading
+        )
+
+    init {
+        loadOffres()
     }
 
-    object Diff : DiffUtil.ItemCallback<Offre>() {
-        override fun areItemsTheSame(a: Offre, b: Offre) = a.idOffre == b.idOffre
-        override fun areContentsTheSame(a: Offre, b: Offre) = a == b
+    fun setQuery(q: String) {
+        _query.value = q
+    }
+
+    fun loadOffres() {
+        viewModelScope.launch {
+            _offres.value = UiState.Loading
+
+            _offres.value = try {
+                UiState.Success(repository.getOffres())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                Log.e("OFFERS_VM", "Network error loading offers", e)
+                UiState.Error(
+                    "Impossible de joindre le serveur. Vérifiez votre connexion."
+                )
+            } catch (e: Exception) {
+                Log.e("OFFERS_VM", "Error loading offers", e)
+                UiState.Error(
+                    e.localizedMessage ?: "Impossible de charger les offres"
+                )
+            }
+        }
     }
 }

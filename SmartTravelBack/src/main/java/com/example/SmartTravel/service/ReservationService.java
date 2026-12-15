@@ -1,3 +1,4 @@
+
 package com.example.SmartTravel.service;
 
 import com.example.SmartTravel.dto.AnnulationPreviewDto;
@@ -53,6 +54,7 @@ public class ReservationService {
             HotelRepository hotelRepository,
             ReservationRepository reservationRepository,
             PaymentRepository paymentRepository) {
+
         this.offreRepository = offreRepository;
         this.volRepository = volRepository;
         this.hotelRepository = hotelRepository;
@@ -60,124 +62,216 @@ public class ReservationService {
         this.paymentRepository = paymentRepository;
     }
 
+    // Création d'une réservation après paiement confirmé
     @Transactional
-    public Reservation createReservation(User user, Offre offre, Payment payment, int quantite, int nombreChambres, String remarque) {
+    public Reservation createReservation(
+            User user,
+            Offre offre,
+            Payment payment,
+            int quantite,
+            int nombreChambres,
+            String remarque) {
+
         if (quantite < 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La quantité doit être au moins égale à 1");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La quantité doit être au moins égale à 1"
+            );
         }
+
         if (nombreChambres < 1 || nombreChambres > quantite) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le nombre de chambres doit être entre 1 et le nombre de personnes");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Le nombre de chambres doit être entre 1 et le nombre de personnes"
+            );
         }
 
         Offre o = offreRepository.findByIdForUpdate(offre.getIdOffre())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Offre introuvable"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Offre introuvable"
+                ));
 
         if (o.getStatut() != StatutOffre.DISPONIBLE) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette offre n'est plus disponible");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cette offre n'est plus disponible"
+            );
         }
-        if (o.getNombrePlaces() == null || o.getNombrePlaces() < quantite) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le nombre de places de l'offre est insuffisant");
+
+        if (o.getNombrePlaces() == null ||
+                o.getNombrePlaces() < quantite) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Le nombre de places de l'offre est insuffisant"
+            );
         }
 
         Long offreId = o.getIdOffre();
         Long volId = o.getVol().getIdVol();
         Long hotelId = o.getHotel().getIdHotel();
 
-        // Décrémentation de l'offre
+        // Décrémentation des places de l'offre
         o.setNombrePlaces(o.getNombrePlaces() - quantite);
+
         if (o.getNombrePlaces() <= 0) {
             o.setNombrePlaces(0);
             o.setStatut(StatutOffre.COMPLET);
         }
+
         offreRepository.saveAndFlush(o);
 
         // Décrémentation atomique du vol et de l'hôtel
         int volUpdated = volRepository.decrementPlaces(volId, quantite);
+
         if (volUpdated == 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le nombre de places du vol est insuffisant");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Le nombre de places du vol est insuffisant"
+            );
         }
 
-        int hotelUpdated = hotelRepository.decrementChambres(hotelId, nombreChambres);
+        int hotelUpdated = hotelRepository.decrementChambres(
+                hotelId, nombreChambres
+        );
+
         if (hotelUpdated == 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le nombre de chambres de l'hôtel est insuffisant");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Le nombre de chambres de l'hôtel est insuffisant"
+            );
         }
 
-        // Recharger le vol et l'hôtel pour vérifier et mettre à jour leurs statuts
+        // Mise à jour du statut du vol
         Vol vol = volRepository.findById(volId).orElse(null);
+
         if (vol != null) {
             if (vol.getNombrePlaces() <= 0) {
                 vol.setNombrePlaces(0);
                 vol.setStatut(StatutOffre.COMPLET);
                 volRepository.saveAndFlush(vol);
-                offreRepository.updateStatutByVol(volId, StatutOffre.COMPLET);
+
+                offreRepository.updateStatutByVol(
+                        volId, StatutOffre.COMPLET
+                );
             } else {
-                offreRepository.capPlacesByVol(volId, vol.getNombrePlaces());
+                offreRepository.capPlacesByVol(
+                        volId, vol.getNombrePlaces()
+                );
+
                 offreRepository.markCompletByVol(volId);
             }
         }
 
+        // Mise à jour du statut de l'hôtel
         Hotel hotel = hotelRepository.findById(hotelId).orElse(null);
-        if (hotel != null) {
-            if (hotel.getNombreChambres() != null && hotel.getNombreChambres() <= 0) {
-                hotel.setNombreChambres(0);
-                hotel.setStatut(StatutOffre.COMPLET);
-                hotelRepository.saveAndFlush(hotel);
-                offreRepository.updateStatutByHotel(hotelId, StatutOffre.COMPLET);
-            }
+
+        if (hotel != null &&
+                hotel.getNombreChambres() != null &&
+                hotel.getNombreChambres() <= 0) {
+
+            hotel.setNombreChambres(0);
+            hotel.setStatut(StatutOffre.COMPLET);
+            hotelRepository.saveAndFlush(hotel);
+
+            offreRepository.updateStatutByHotel(
+                    hotelId, StatutOffre.COMPLET
+            );
         }
 
+        // Création de la réservation
         Reservation reservation = new Reservation();
         reservation.setPayment(payment);
         reservation.setUser(user);
-        reservation.setOffre(offreRepository.getReferenceById(offreId));
+        reservation.setOffre(
+                offreRepository.getReferenceById(offreId)
+        );
         reservation.setQuantite(quantite);
         reservation.setNombreChambres(nombreChambres);
         reservation.setRemarque(remarque);
         reservation.setStatut(StatutReservation.ACTIVE);
+
         return reservationRepository.save(reservation);
     }
 
+    // Prévisualisation des frais d'annulation
     @Transactional(readOnly = true)
-    public AnnulationPreviewDto getAnnulationPreview(Long reservationId, String userEmail) {
-        Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+    public AnnulationPreviewDto getAnnulationPreview(
+            Long reservationId, String userEmail) {
 
-        if (!reservation.getUser().getEmail().equalsIgnoreCase(userEmail)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Seul le propriétaire de la réservation peut consulter l'annulation");
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Réservation introuvable"
+                ));
+
+        if (!reservation.getUser().getEmail()
+                .equalsIgnoreCase(userEmail)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Seul le propriétaire de la réservation peut consulter l'annulation"
+            );
         }
 
         if (reservation.getStatut() == StatutReservation.ANNULEE) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette réservation est déjà annulée");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cette réservation est déjà annulée"
+            );
         }
 
         LocalDate dateDebut = reservation.getOffre().getDateDebut();
         LocalDate now = LocalDate.now();
 
         if (!now.isBefore(dateDebut)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "L'offre a déjà commencé, l'annulation est impossible");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "L'offre a déjà commencé, l'annulation est impossible"
+            );
         }
 
-        long daysBetween = java.time.temporal.ChronoUnit.DAYS.between(now, dateDebut);
+        long daysBetween =
+                java.time.temporal.ChronoUnit.DAYS.between(now, dateDebut);
+
         int fraisPourcent = (daysBetween > 7) ? 0 : 10;
 
         Payment payment = reservation.getPayment();
-        String currencyCode = (payment != null && payment.getCurrency() != null) ? payment.getCurrency() : "TND";
-        Currency currency = Currency.getInstance(currencyCode.toUpperCase(Locale.ROOT));
+
+        String currencyCode =
+                (payment != null && payment.getCurrency() != null)
+                        ? payment.getCurrency()
+                        : "TND";
+
+        Currency currency =
+                Currency.getInstance(currencyCode.toUpperCase(Locale.ROOT));
 
         BigDecimal montantTotal = BigDecimal.ZERO;
+
         if (payment != null && payment.getAmountMinorUnit() != null) {
-            montantTotal = BigDecimal.valueOf(payment.getAmountMinorUnit(), currency.getDefaultFractionDigits());
+            montantTotal = BigDecimal.valueOf(
+                    payment.getAmountMinorUnit(),
+                    currency.getDefaultFractionDigits()
+            );
         }
 
         BigDecimal montantFrais;
         BigDecimal montantRembourse;
 
         if (fraisPourcent == 0) {
-            montantFrais = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-            montantRembourse = montantTotal.setScale(2, RoundingMode.HALF_UP);
+            montantFrais = BigDecimal.ZERO.setScale(
+                    2, RoundingMode.HALF_UP
+            );
+
+            montantRembourse = montantTotal.setScale(
+                    2, RoundingMode.HALF_UP
+            );
         } else {
-            montantFrais = montantTotal.multiply(BigDecimal.valueOf(0.10)).setScale(2, RoundingMode.HALF_UP);
-            montantRembourse = montantTotal.subtract(montantFrais).setScale(2, RoundingMode.HALF_UP);
+            montantFrais = montantTotal
+                    .multiply(BigDecimal.valueOf(0.10))
+                    .setScale(2, RoundingMode.HALF_UP);
+
+            montantRembourse = montantTotal
+                    .subtract(montantFrais)
+                    .setScale(2, RoundingMode.HALF_UP);
         }
 
         return AnnulationPreviewDto.builder()
@@ -188,34 +282,59 @@ public class ReservationService {
                 .build();
     }
 
+    // Annulation d'une réservation et remboursement Stripe
     @Transactional
-    public ReservationResponse annulerReservation(Long reservationId, String userEmail) {
-        Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
+    public ReservationResponse annulerReservation(
+            Long reservationId, String userEmail) {
 
-        if (!reservation.getUser().getEmail().equalsIgnoreCase(userEmail)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Seul le propriétaire de la réservation peut l'annuler");
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Réservation introuvable"
+                ));
+
+        if (!reservation.getUser().getEmail()
+                .equalsIgnoreCase(userEmail)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Seul le propriétaire de la réservation peut l'annuler"
+            );
         }
 
         if (reservation.getStatut() == StatutReservation.ANNULEE) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette réservation est déjà annulée");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cette réservation est déjà annulée"
+            );
         }
 
         LocalDate dateDebut = reservation.getOffre().getDateDebut();
         LocalDate now = LocalDate.now();
 
         if (!now.isBefore(dateDebut)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "L'offre a déjà commencé, l'annulation n'est plus possible");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "L'offre a déjà commencé, l'annulation n'est plus possible"
+            );
         }
 
-        AnnulationPreviewDto preview = getAnnulationPreview(reservationId, userEmail);
+        AnnulationPreviewDto preview =
+                getAnnulationPreview(reservationId, userEmail);
 
         Payment payment = reservation.getPayment();
-        if (payment == null || payment.getPaymentIntentId() == null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Paiement introuvable pour cette réservation");
+
+        if (payment == null ||
+                payment.getPaymentIntentId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Paiement introuvable pour cette réservation"
+            );
         }
 
-        Currency currency = Currency.getInstance(preview.getDevise().toUpperCase(Locale.ROOT));
+        Currency currency = Currency.getInstance(
+                preview.getDevise().toUpperCase(Locale.ROOT)
+        );
+
         int fractionDigits = currency.getDefaultFractionDigits();
 
         long refundAmountMinorUnit = preview.getMontantRembourse()
@@ -229,11 +348,19 @@ public class ReservationService {
                 .build();
 
         try {
-            RequestOptions options = RequestOptions.builder().setApiKey(stripeSecretKey).build();
+            RequestOptions options = RequestOptions.builder()
+                    .setApiKey(stripeSecretKey)
+                    .build();
+
             Refund.create(params, options);
+
         } catch (StripeException e) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_GATEWAY, "Échec du remboursement auprès de Stripe: " + e.getMessage(), e);
+                    HttpStatus.BAD_GATEWAY,
+                    "Échec du remboursement auprès de Stripe: "
+                            + e.getMessage(),
+                    e
+            );
         }
 
         payment.setStatus(PaymentStatus.REFUNDED);
@@ -244,17 +371,37 @@ public class ReservationService {
         reservationRepository.save(reservation);
 
         // Restitution du stock avec verrous pessimistes
-        Offre o = offreRepository.findByIdForUpdate(reservation.getOffre().getIdOffre())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Offre introuvable"));
-        Vol vol = volRepository.findByIdForUpdate(o.getVol().getIdVol())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vol introuvable"));
-        Hotel hotel = hotelRepository.findByIdForUpdate(o.getHotel().getIdHotel())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Hôtel introuvable"));
+        Offre o = offreRepository.findByIdForUpdate(
+                reservation.getOffre().getIdOffre()
+        ).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Offre introuvable"
+        ));
 
-        o.setNombrePlaces(o.getNombrePlaces() + reservation.getQuantite());
-        vol.setNombrePlaces(vol.getNombrePlaces() + reservation.getQuantite());
+        Vol vol = volRepository.findByIdForUpdate(
+                o.getVol().getIdVol()
+        ).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Vol introuvable"
+        ));
+
+        Hotel hotel = hotelRepository.findByIdForUpdate(
+                o.getHotel().getIdHotel()
+        ).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Hôtel introuvable"
+        ));
+
+        o.setNombrePlaces(
+                o.getNombrePlaces() + reservation.getQuantite()
+        );
+
+        vol.setNombrePlaces(
+                vol.getNombrePlaces() + reservation.getQuantite()
+        );
+
         if (hotel.getNombreChambres() != null) {
-            hotel.setNombreChambres(hotel.getNombreChambres() + reservation.getNombreChambres());
+            hotel.setNombreChambres(
+                    hotel.getNombreChambres()
+                            + reservation.getNombreChambres()
+            );
         }
 
         offreRepository.saveAndFlush(o);
@@ -269,28 +416,43 @@ public class ReservationService {
         return toResponse(reservation);
     }
 
+    // Réservations de l'utilisateur connecté
     @Transactional(readOnly = true)
     public List<ReservationResponse> getUserReservations(String email) {
-        return reservationRepository.findByUser_EmailOrderByCreatedAtDesc(email).stream()
+
+        return reservationRepository
+                .findByUser_EmailOrderByCreatedAtDesc(email)
+                .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
     }
 
+    // Toutes les réservations pour l'administration
+    @Transactional(readOnly = true)
     public List<ReservationResponse> getAllReservations() {
+
         return reservationRepository.findAllWithDetails()
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
+    // Conversion Reservation vers ReservationResponse
     private ReservationResponse toResponse(Reservation r) {
+
         Payment p = r.getPayment();
 
         BigDecimal montant = null;
-        if (p != null && p.getAmountMinorUnit() != null && p.getCurrency() != null) {
+
+        if (p != null &&
+                p.getAmountMinorUnit() != null &&
+                p.getCurrency() != null) {
+
             montant = BigDecimal.valueOf(
                     p.getAmountMinorUnit(),
-                    java.util.Currency.getInstance(p.getCurrency()).getDefaultFractionDigits());
+                    Currency.getInstance(p.getCurrency())
+                            .getDefaultFractionDigits()
+            );
         }
 
         return ReservationResponse.builder()
@@ -302,11 +464,23 @@ public class ReservationService {
                 .remarque(r.getRemarque())
                 .montantTotal(montant)
                 .paymentRef(p != null ? p.getPaymentRef() : null)
-                .paymentStatus(p != null && p.getStatus() != null ? p.getStatus().name() : null)
+                .paymentStatus(
+                        p != null && p.getStatus() != null
+                                ? p.getStatus().name()
+                                : null
+                )
                 .currency(p != null ? p.getCurrency() : null)
-                .statut(r.getStatut() != null ? r.getStatut().name() : StatutReservation.ACTIVE.name())
+                .statut(
+                        r.getStatut() != null
+                                ? r.getStatut().name()
+                                : StatutReservation.ACTIVE.name()
+                )
                 .annuleeAt(r.getAnnuleeAt())
-                .dateDebut(r.getOffre() != null ? r.getOffre().getDateDebut() : null)
+                .dateDebut(
+                        r.getOffre() != null
+                                ? r.getOffre().getDateDebut()
+                                : null
+                )
                 .createdAt(r.getCreatedAt())
                 .userNom(r.getUser() != null ? r.getUser().getNom() : null)
                 .userPrenom(r.getUser() != null ? r.getUser().getPrenom() : null)

@@ -19,6 +19,7 @@ data class Offre(
     val placesDisponibles: Int? = null,
     val chambresDisponibles: Int? = null
 )
+
 data class Hotel(
     val idHotel: Int,
     val nom: String?,

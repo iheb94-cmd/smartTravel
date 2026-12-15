@@ -10,12 +10,8 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    //const val BASE_URL = "http://10.0.2.2:8081/"
-    //const val BASE_URL = "http://172.16.18.40:8081/"
+    // Adresse IP du PC sur le même réseau que le téléphone
     const val BASE_URL = "http://192.168.1.6:8081/"
-
-    val paymentApi: PaymentApi by lazy { retrofit.create(PaymentApi::class.java) }
-
 
     private lateinit var appContext: Context
 
@@ -26,18 +22,25 @@ object RetrofitClient {
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .addInterceptor { chain ->
-                val token = if (::appContext.isInitialized)
+                val token = if (::appContext.isInitialized) {
                     SessionManager(appContext).getToken()
-                else null
+                } else {
+                    null
+                }
 
                 val request = chain.request().newBuilder().apply {
-                    if (!token.isNullOrEmpty()) addHeader("Authorization", "Bearer $token")
+                    if (!token.isNullOrEmpty()) {
+                        addHeader("Authorization", "Bearer $token")
+                    }
                 }.build()
+
                 chain.proceed(request)
             }
-            .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BASIC
-            })
+            .addInterceptor(
+                HttpLoggingInterceptor().apply {
+                    level = HttpLoggingInterceptor.Level.BASIC
+                }
+            )
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build()
@@ -50,7 +53,16 @@ object RetrofitClient {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
-    val authApi: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
 
-    val offerApi: OfferApi by lazy { retrofit.create(OfferApi::class.java) }
+    val authApi: AuthApi by lazy {
+        retrofit.create(AuthApi::class.java)
+    }
+
+    val offerApi: OfferApi by lazy {
+        retrofit.create(OfferApi::class.java)
+    }
+
+    val paymentApi: PaymentApi by lazy {
+        retrofit.create(PaymentApi::class.java)
+    }
 }

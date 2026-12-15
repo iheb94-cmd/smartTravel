@@ -1,3 +1,4 @@
+
 package com.example.SmartTravel.entity;
 
 import com.example.SmartTravel.enums.StatutOffre;

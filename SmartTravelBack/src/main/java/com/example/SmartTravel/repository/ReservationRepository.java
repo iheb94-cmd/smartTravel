@@ -1,3 +1,4 @@
+
 package com.example.SmartTravel.repository;
 
 import com.example.SmartTravel.entity.Reservation;
@@ -10,15 +11,17 @@ import java.util.Optional;
 
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+
     List<Reservation> findByUser_EmailOrderByCreatedAtDesc(String email);
 
     Optional<Reservation> findByPayment_Id(Long paymentId);
+
     @Query("""
-    SELECT r FROM Reservation r
-    JOIN FETCH r.user
-    JOIN FETCH r.offre
-    JOIN FETCH r.payment
-    ORDER BY r.createdAt DESC
-""")
+        SELECT r FROM Reservation r
+        JOIN FETCH r.user
+        JOIN FETCH r.offre
+        JOIN FETCH r.payment
+        ORDER BY r.createdAt DESC
+        """)
     List<Reservation> findAllWithDetails();
 }

@@ -1,3 +1,4 @@
+
 package com.example.SmartTravel.repository;
 
 import com.example.SmartTravel.entity.Offre;
@@ -22,10 +23,12 @@ public interface OffreRepository extends JpaRepository<Offre, Long> {
     Optional<Offre> findByIdForUpdate(@Param("id") Long id);
 
     boolean existsByVol_IdVol(Long idVol);
+
     boolean existsByHotel_IdHotel(Long idHotel);
+
     boolean existsByCircuit_IdCircuit(Long idCircuit);
 
-    // ---------- Propagation du statut (DISPONIBLE -> statut du composant) ----------
+    // Propagation du statut
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Offre o SET o.statut = :statut WHERE o.vol.idVol = :id AND o.statut = com.example.SmartTravel.enums.StatutOffre.DISPONIBLE")
@@ -39,13 +42,13 @@ public interface OffreRepository extends JpaRepository<Offre, Long> {
     @Query("UPDATE Offre o SET o.statut = :statut WHERE o.circuit.idCircuit = :id AND o.statut = com.example.SmartTravel.enums.StatutOffre.DISPONIBLE")
     int updateStatutByCircuit(@Param("id") Long id, @Param("statut") StatutOffre statut);
 
-    // ---------- Plafonnement des places ----------
+    // Plafonnement des places
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Offre o SET o.nombrePlaces = :places WHERE o.vol.idVol = :id AND o.nombrePlaces > :places")
     int capPlacesByVol(@Param("id") Long id, @Param("places") Integer places);
 
-    // ---------- 0 place => COMPLET ----------
+    // 0 place => COMPLET
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Offre o SET o.statut = com.example.SmartTravel.enums.StatutOffre.COMPLET " +
@@ -53,8 +56,7 @@ public interface OffreRepository extends JpaRepository<Offre, Long> {
             "AND o.statut = com.example.SmartTravel.enums.StatutOffre.DISPONIBLE")
     int markCompletByVol(@Param("id") Long id);
 
-    // ---------- Réouverture : COMPLET -> DISPONIBLE ----------
-    // Condition : places > 0 ET vol, hôtel, circuit tous DISPONIBLE
+    // Réouverture : COMPLET -> DISPONIBLE
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Offre o SET o.statut = com.example.SmartTravel.enums.StatutOffre.DISPONIBLE " +

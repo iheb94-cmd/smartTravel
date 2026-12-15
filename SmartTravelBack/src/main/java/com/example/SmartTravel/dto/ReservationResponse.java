@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ReservationResponse {
+
     private Long id;
     private Long offreId;
     private String nomOffre;
@@ -25,10 +26,13 @@ public class ReservationResponse {
     private String paymentRef;
     private String paymentStatus;
     private String currency;
+
     private String statut;
     private LocalDateTime annuleeAt;
     private LocalDate dateDebut;
+
     private LocalDateTime createdAt;
+
     private String userNom;
     private String userPrenom;
     private String userEmail;

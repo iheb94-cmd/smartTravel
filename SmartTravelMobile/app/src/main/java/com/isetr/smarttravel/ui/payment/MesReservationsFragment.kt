@@ -36,6 +36,7 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
         super.onViewCreated(view, savedInstanceState)
 
         val b = FragmentMesReservationsBinding.bind(view)
+
         val adapter = ReservationsAdapter { reservation ->
             pendingCancelReservationId = reservation.id.toLong()
             paymentViewModel.getAnnulationPreview(reservation.id.toLong())
@@ -43,6 +44,10 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
 
         b.recyclerReservations.layoutManager = LinearLayoutManager(requireContext())
         b.recyclerReservations.adapter = adapter
+
+        b.btnBack.setOnClickListener {
+            findNavController().popBackStack()
+        }
 
         paymentViewModel.loadMyReservations()
 
@@ -55,19 +60,31 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
                     when (state) {
                         is UiState.Success -> {
                             val activeReservations = state.data.filter {
-                                it.statut == null || it.statut.equals("ACTIVE", ignoreCase = true)
+                                it.statut == null ||
+                                        it.statut.equals("ACTIVE", ignoreCase = true)
                             }
+
                             adapter.submitList(activeReservations)
                             b.tvEmpty.isVisible = activeReservations.isEmpty()
-                            b.recyclerReservations.isVisible = activeReservations.isNotEmpty()
+                            b.recyclerReservations.isVisible =
+                                activeReservations.isNotEmpty()
                         }
 
                         is UiState.Error -> {
                             b.tvEmpty.isVisible = false
                             b.recyclerReservations.isVisible = false
-                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
 
-                            if (state.message.contains("Session expirée", ignoreCase = true)) {
+                            Toast.makeText(
+                                requireContext(),
+                                state.message,
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            if (state.message.contains(
+                                    "Session expirée",
+                                    ignoreCase = true
+                                )
+                            ) {
                                 SessionManager(requireContext()).clear()
                                 findNavController().navigate(R.id.loginFragment)
                             }
@@ -89,18 +106,30 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
                         is UiState.Success -> {
                             val preview = state.data
                             val resId = pendingCancelReservationId
+
                             if (resId != null) {
                                 showCancelConfirmationDialog(resId, preview)
                             }
+
                             paymentViewModel.resetCancelState()
                         }
 
                         is UiState.Error -> {
-                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
-                            if (state.message.contains("Session expirée", ignoreCase = true)) {
+                            Toast.makeText(
+                                requireContext(),
+                                state.message,
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            if (state.message.contains(
+                                    "Session expirée",
+                                    ignoreCase = true
+                                )
+                            ) {
                                 SessionManager(requireContext()).clear()
                                 findNavController().navigate(R.id.loginFragment)
                             }
+
                             paymentViewModel.resetCancelState()
                         }
 
@@ -119,18 +148,35 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
                     when (state) {
                         is UiState.Success -> {
                             pendingCancelReservationId = null
-                            Toast.makeText(requireContext(), "Réservation annulée avec succès", Toast.LENGTH_LONG).show()
+
+                            Toast.makeText(
+                                requireContext(),
+                                "Réservation annulée avec succès",
+                                Toast.LENGTH_LONG
+                            ).show()
+
                             paymentViewModel.resetCancelState()
                             paymentViewModel.loadMyReservations()
                         }
 
                         is UiState.Error -> {
                             pendingCancelReservationId = null
-                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
-                            if (state.message.contains("Session expirée", ignoreCase = true)) {
+
+                            Toast.makeText(
+                                requireContext(),
+                                state.message,
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            if (state.message.contains(
+                                    "Session expirée",
+                                    ignoreCase = true
+                                )
+                            ) {
                                 SessionManager(requireContext()).clear()
                                 findNavController().navigate(R.id.loginFragment)
                             }
+
                             paymentViewModel.resetCancelState()
                         }
 
@@ -141,10 +187,18 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
         }
     }
 
-    private fun showCancelConfirmationDialog(reservationId: Long, preview: AnnulationPreviewResponse) {
+    private fun showCancelConfirmationDialog(
+        reservationId: Long,
+        preview: AnnulationPreviewResponse
+    ) {
         val message = if (preview.fraisPourcent == 0) {
             "Annulation gratuite, remboursement intégral de " +
-                    String.format(Locale.US, "%.2f %s", preview.montantRembourse, preview.devise ?: "TND") +
+                    String.format(
+                        Locale.US,
+                        "%.2f %s",
+                        preview.montantRembourse,
+                        preview.devise ?: "TND"
+                    ) +
                     ".\nConfirmer l'annulation ?"
         } else {
             String.format(
@@ -182,12 +236,22 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
             notifyDataSetChanged()
         }
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReservationViewHolder {
-            val binding = ItemReservationBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int
+        ): ReservationViewHolder {
+            val binding = ItemReservationBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
             return ReservationViewHolder(binding, onAnnulerClick)
         }
 
-        override fun onBindViewHolder(holder: ReservationViewHolder, position: Int) {
+        override fun onBindViewHolder(
+            holder: ReservationViewHolder,
+            position: Int
+        ) {
             holder.bind(reservations[position])
         }
 
@@ -206,13 +270,17 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
 
             b.tvNomOffre.text = r.nomOffre ?: "Offre"
             b.tvStatus.text = r.statut ?: r.paymentStatus ?: "ACTIVE"
-            b.tvDetails.text = "Personnes : ${r.quantite} · Chambres : ${r.nombreChambres ?: 1}" +
-                    (r.paymentRef?.let { "\nRéférence : $it" } ?: "")
+
+            b.tvDetails.text =
+                "Personnes : ${r.quantite} · Chambres : ${r.nombreChambres ?: 1}" +
+                        (r.paymentRef?.let { "\nRéférence : $it" } ?: "")
+
             b.tvDate.text = r.createdAt.orEmpty()
             b.tvMontant.text = amountStr
 
             val isOfferStarted = hasOfferStarted(r.dateDebut)
-            val isActive = r.statut == null || r.statut.equals("ACTIVE", ignoreCase = true)
+            val isActive =
+                r.statut == null || r.statut.equals("ACTIVE", ignoreCase = true)
 
             b.btnAnnuler.isVisible = isActive && !isOfferStarted
             b.btnAnnuler.setOnClickListener {
@@ -222,24 +290,31 @@ class MesReservationsFragment : Fragment(R.layout.fragment_mes_reservations) {
 
         private fun hasOfferStarted(dateStr: String?): Boolean {
             if (dateStr.isNullOrBlank()) return false
+
             return try {
                 val parts = dateStr.split("-")
+
                 if (parts.size >= 3) {
                     val year = parts[0].toInt()
                     val month = parts[1].toInt()
                     val day = parts[2].substring(0, 2).toInt()
+
                     val calOffer = Calendar.getInstance().apply {
                         set(year, month - 1, day, 0, 0, 0)
                         set(Calendar.MILLISECOND, 0)
                     }
+
                     val calToday = Calendar.getInstance().apply {
                         set(Calendar.HOUR_OF_DAY, 0)
                         set(Calendar.MINUTE, 0)
                         set(Calendar.SECOND, 0)
                         set(Calendar.MILLISECOND, 0)
                     }
+
                     !calToday.before(calOffer)
-                } else false
+                } else {
+                    false
+                }
             } catch (e: Exception) {
                 false
             }

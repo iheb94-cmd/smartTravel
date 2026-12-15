@@ -51,6 +51,7 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
         d.tvTitle.text = title
 
         val url = imageUrl(image)
+
         if (url != null) {
             d.ivImage.load(url)
         } else {
@@ -88,7 +89,7 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
             findNavController().popBackStack()
         }
 
-        // ===== BOUTON RESERVER =====
+        // Bouton réserver
         b.btnReserver.setOnClickListener {
             if (!SessionManager(requireContext()).isLoggedIn()) {
                 Toast.makeText(
@@ -96,11 +97,19 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                     "Connectez-vous pour réserver",
                     Toast.LENGTH_SHORT
                 ).show()
+
                 findNavController().navigate(R.id.loginFragment)
             } else {
                 val o = currentOffre
+
                 if (o != null) {
-                    val maxPlaces = if ((o.placesDisponibles ?: 0) > 0) o.placesDisponibles!! else o.nombrePlaces
+                    val maxPlaces =
+                        if ((o.placesDisponibles ?: 0) > 0) {
+                            o.placesDisponibles!!
+                        } else {
+                            o.nombrePlaces
+                        }
+
                     val maxRooms = currentHotel?.nombreChambres
                         ?: o.chambresDisponibles
                         ?: 1
@@ -113,18 +122,24 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                         putInt("chambresDisponibles", maxRooms)
                         putBoolean("hasHotel", hasHotel || o.hotelId > 0)
                     }
-                    findNavController().navigate(R.id.reservationConfigFragment, args)
+
+                    findNavController().navigate(
+                        R.id.reservationConfigFragment,
+                        args
+                    )
                 }
             }
         }
 
-        // ===== DETAILS OFFRE =====
+        // Chargement des détails
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.details.collect { state ->
+
                     b.progress.isVisible = state is UiState.Loading
 
                     when (state) {
+
                         is UiState.Success -> {
                             val o = state.data.offre
                             val h = state.data.hotel
@@ -137,14 +152,14 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                             b.tvNom.text = o.nomOffre
                             b.tvStatut.text = "Statut : ${o.statut}"
 
-                            val isDisponible = o.statut.equals("DISPONIBLE", ignoreCase = true)
-                            if (isDisponible) {
-                                b.btnReserver.isEnabled = true
-                                b.btnReserver.text = "RÉSERVER"
-                            } else {
-                                b.btnReserver.isEnabled = false
-                                b.btnReserver.text = "INDISPONIBLE"
-                            }
+                            val isDisponible = o.statut.equals(
+                                "DISPONIBLE",
+                                ignoreCase = true
+                            )
+
+                            b.btnReserver.isEnabled = isDisponible
+                            b.btnReserver.text =
+                                if (isDisponible) "RÉSERVER" else "INDISPONIBLE"
 
                             b.tvGeneral.text =
                                 "Prix : ${o.prixTotal} TND\n" +
@@ -153,9 +168,10 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
 
                             b.tvVol.text = "Vol : ${o.nomVol}"
 
-                            // ===== HOTEL =====
+                            // Détails hôtel
                             b.tvHotel.text = "Hôtel : ${o.nomHotel}"
                             b.btnHotelDetails.isVisible = true
+
                             b.btnHotelDetails.setOnClickListener {
                                 if (h == null) {
                                     Toast.makeText(
@@ -180,9 +196,10 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                                 }
                             }
 
-                            // ===== CIRCUIT =====
+                            // Détails circuit
                             b.tvCircuit.text = "Circuit : ${o.nomCircuit}"
                             b.btnCircuitDetails.isVisible = true
+
                             b.btnCircuitDetails.setOnClickListener {
                                 if (c == null) {
                                     Toast.makeText(
