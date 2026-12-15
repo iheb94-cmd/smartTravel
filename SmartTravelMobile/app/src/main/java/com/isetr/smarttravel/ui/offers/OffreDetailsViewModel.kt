@@ -7,6 +7,10 @@ import com.isetr.smarttravel.data.model.Circuit
 import com.isetr.smarttravel.data.model.Hotel
 import com.isetr.smarttravel.data.model.Offre
 import com.isetr.smarttravel.data.repository.OffreRepository
+<<<<<<< HEAD
+=======
+import com.isetr.smarttravel.data.remote.RetrofitClient
+>>>>>>> origin/main
 import com.isetr.smarttravel.ui.auth.UiState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -25,6 +29,10 @@ data class OffreDetails(
 class OffreDetailsViewModel(
     private val repository: OffreRepository = OffreRepository()
 ) : ViewModel() {
+<<<<<<< HEAD
+=======
+class OffreDetailsViewModel : ViewModel() {
+>>>>>>> origin/main
 
     private val _details = MutableStateFlow<UiState<OffreDetails>>(UiState.Loading)
     val details: StateFlow<UiState<OffreDetails>> = _details
@@ -34,6 +42,11 @@ class OffreDetailsViewModel(
             _details.value = UiState.Loading
             _details.value = try {
                 val offre = repository.getOffre(id)
+<<<<<<< HEAD
+=======
+                val api = RetrofitClient.offerApi
+                val offre = api.getOffre(id)
+>>>>>>> origin/main
 
                 coroutineScope {
                     val hotelDeferred = async {
@@ -41,6 +54,10 @@ class OffreDetailsViewModel(
                             repository.getHotel(offre.hotelId)
                         } catch (e: CancellationException) {
                             throw e
+<<<<<<< HEAD
+=======
+                            api.getHotel(offre.hotelId)
+>>>>>>> origin/main
                         } catch (e: Exception) {
                             Log.e("DETAILS", "hotel failed: ${e.message}", e)
                             null
@@ -51,6 +68,10 @@ class OffreDetailsViewModel(
                             repository.getCircuit(offre.circuitId)
                         } catch (e: CancellationException) {
                             throw e
+<<<<<<< HEAD
+=======
+                            api.getCircuit(offre.circuitId)
+>>>>>>> origin/main
                         } catch (e: Exception) {
                             Log.e("DETAILS", "circuit failed: ${e.message}", e)
                             null
@@ -72,3 +93,13 @@ class OffreDetailsViewModel(
         }
     }
 }
+<<<<<<< HEAD
+=======
+            } catch (e: Exception) {
+                Log.e("DETAILS", "offre failed: ${e.message}", e)
+                UiState.Error("Impossible de charger les détails")
+            }
+        }
+    }
+}
+>>>>>>> origin/main

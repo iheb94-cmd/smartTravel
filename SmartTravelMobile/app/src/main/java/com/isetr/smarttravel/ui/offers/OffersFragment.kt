@@ -32,6 +32,7 @@ class OffersFragment : Fragment(R.layout.fragment_offre_list) {
             },
             onReserver = { offre ->
                 if (SessionManager(requireContext()).isLoggedIn()) {
+<<<<<<< HEAD
                     val args = Bundle().apply {
                         putInt("offreId", offre.idOffre)
                         putString("nomOffre", offre.nomOffre)
@@ -40,6 +41,10 @@ class OffersFragment : Fragment(R.layout.fragment_offre_list) {
                         putBoolean("hasHotel", offre.hotelId > 0)
                     }
                     findNavController().navigate(R.id.reservationConfigFragment, args)
+=======
+                    Toast.makeText(requireContext(), "Réserver : ${offre.nomOffre}", Toast.LENGTH_SHORT).show()
+                    // TODO: appel API réservation
+>>>>>>> origin/main
                 } else {
                     Toast.makeText(requireContext(), "Connectez-vous pour réserver", Toast.LENGTH_SHORT).show()
                     findNavController().navigate(R.id.loginFragment)
@@ -49,13 +54,21 @@ class OffersFragment : Fragment(R.layout.fragment_offre_list) {
         b.recycler.layoutManager = LinearLayoutManager(requireContext())
         b.recycler.adapter = adapter
 
+<<<<<<< HEAD
         // Recherche
+=======
+        // 1) el recherche
+>>>>>>> origin/main
         b.etSearch.doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.offres.collect { state ->
                     b.progress.isVisible = state is UiState.Loading
+<<<<<<< HEAD
+=======
+                    // 2) 7adhfet el ligne "b.error.isVisible = state is UiState.Error"
+>>>>>>> origin/main
                     when (state) {
                         is UiState.Success -> {
                             adapter.submitList(state.data)
@@ -72,4 +85,8 @@ class OffersFragment : Fragment(R.layout.fragment_offre_list) {
             }
         }
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

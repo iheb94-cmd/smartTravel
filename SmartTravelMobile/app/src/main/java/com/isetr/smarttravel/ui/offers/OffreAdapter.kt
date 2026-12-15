@@ -34,4 +34,8 @@ class OffreAdapter(
         override fun areItemsTheSame(a: Offre, b: Offre) = a.idOffre == b.idOffre
         override fun areContentsTheSame(a: Offre, b: Offre) = a == b
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

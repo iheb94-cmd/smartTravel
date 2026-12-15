@@ -1,9 +1,17 @@
 package com.example.SmartTravel.repository;
 
 import com.example.SmartTravel.entity.Offre;
+<<<<<<< HEAD
 import com.example.SmartTravel.enums.StatutOffre;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.*;
+=======
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+>>>>>>> origin/main
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -20,6 +28,7 @@ public interface OffreRepository extends JpaRepository<Offre, Long> {
     @EntityGraph(attributePaths = {"vol", "hotel", "circuit", "agent"})
     @Query("select o from Offre o where o.idOffre = :id")
     Optional<Offre> findByIdForUpdate(@Param("id") Long id);
+<<<<<<< HEAD
 
     boolean existsByVol_IdVol(Long idVol);
     boolean existsByHotel_IdHotel(Long idHotel);
@@ -83,3 +92,6 @@ public interface OffreRepository extends JpaRepository<Offre, Long> {
             "AND o.circuit.idCircuit IN (SELECT c.idCircuit FROM Circuit c WHERE c.statut = com.example.SmartTravel.enums.StatutOffre.DISPONIBLE)")
     int reopenByCircuit(@Param("id") Long id);
 }
+=======
+}
+>>>>>>> origin/main

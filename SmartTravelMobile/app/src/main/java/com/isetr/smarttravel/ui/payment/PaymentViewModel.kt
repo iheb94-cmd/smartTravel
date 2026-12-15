@@ -2,7 +2,10 @@ package com.isetr.smarttravel.ui.payment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+<<<<<<< HEAD
 import com.isetr.smarttravel.data.model.AnnulationPreviewResponse
+=======
+>>>>>>> origin/main
 import com.isetr.smarttravel.data.model.CreatePaymentIntentRequest
 import com.isetr.smarttravel.data.model.PaymentResponse
 import com.isetr.smarttravel.data.model.ReservationResponse
@@ -27,6 +30,7 @@ class PaymentViewModel(
     private val _reservationsState = MutableStateFlow<UiState<List<ReservationResponse>>>(UiState.Idle)
     val reservationsState: StateFlow<UiState<List<ReservationResponse>>> = _reservationsState
 
+<<<<<<< HEAD
     private val _cancelPreviewState = MutableStateFlow<UiState<AnnulationPreviewResponse>>(UiState.Idle)
     val cancelPreviewState: StateFlow<UiState<AnnulationPreviewResponse>> = _cancelPreviewState
 
@@ -38,6 +42,11 @@ class PaymentViewModel(
     private var resJob: Job? = null
     private var cancelPreviewJob: Job? = null
     private var cancelJob: Job? = null
+=======
+    private var intentJob: Job? = null
+    private var confirmJob: Job? = null
+    private var resJob: Job? = null
+>>>>>>> origin/main
 
     fun createIntent(request: CreatePaymentIntentRequest) {
         if (_intentState.value is UiState.Loading) return
@@ -84,6 +93,7 @@ class PaymentViewModel(
         }
     }
 
+<<<<<<< HEAD
     fun getAnnulationPreview(reservationId: Long) {
         cancelPreviewJob?.cancel()
         _cancelPreviewState.value = UiState.Loading
@@ -119,6 +129,8 @@ class PaymentViewModel(
         _cancelState.value = UiState.Idle
     }
 
+=======
+>>>>>>> origin/main
     fun resetPaymentState() {
         _intentState.value = UiState.Idle
         _paymentState.value = UiState.Idle

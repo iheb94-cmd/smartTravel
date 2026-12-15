@@ -1,12 +1,17 @@
 package com.example.SmartTravel.service;
 
+<<<<<<< HEAD
 import com.example.SmartTravel.dto.AnnulationPreviewDto;
 import com.example.SmartTravel.dto.ReservationResponse;
 import com.example.SmartTravel.entity.Hotel;
+=======
+import com.example.SmartTravel.dto.ReservationResponse;
+>>>>>>> origin/main
 import com.example.SmartTravel.entity.Offre;
 import com.example.SmartTravel.entity.Payment;
 import com.example.SmartTravel.entity.Reservation;
 import com.example.SmartTravel.entity.User;
+<<<<<<< HEAD
 import com.example.SmartTravel.entity.Vol;
 import com.example.SmartTravel.enums.PaymentStatus;
 import com.example.SmartTravel.enums.StatutOffre;
@@ -21,24 +26,34 @@ import com.stripe.model.Refund;
 import com.stripe.net.RequestOptions;
 import com.stripe.param.RefundCreateParams;
 import org.springframework.beans.factory.annotation.Value;
+=======
+import com.example.SmartTravel.enums.StatutOffre;
+import com.example.SmartTravel.repository.OffreRepository;
+import com.example.SmartTravel.repository.ReservationRepository;
+>>>>>>> origin/main
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+<<<<<<< HEAD
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
+=======
+import java.util.List;
+>>>>>>> origin/main
 import java.util.stream.Collectors;
 
 @Service
 public class ReservationService {
 
     private final OffreRepository offreRepository;
+<<<<<<< HEAD
     private final VolRepository volRepository;
     private final HotelRepository hotelRepository;
     private final ReservationRepository reservationRepository;
@@ -58,10 +73,20 @@ public class ReservationService {
         this.hotelRepository = hotelRepository;
         this.reservationRepository = reservationRepository;
         this.paymentRepository = paymentRepository;
+=======
+    private final ReservationRepository reservationRepository;
+
+    public ReservationService(
+            OffreRepository offreRepository,
+            ReservationRepository reservationRepository) {
+        this.offreRepository = offreRepository;
+        this.reservationRepository = reservationRepository;
+>>>>>>> origin/main
     }
 
     @Transactional
     public Reservation createReservation(User user, Offre offre, Payment payment, int quantite, int nombreChambres, String remarque) {
+<<<<<<< HEAD
         if (quantite < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La quantité doit être au moins égale à 1");
         }
@@ -125,19 +150,42 @@ public class ReservationService {
                 offreRepository.updateStatutByHotel(hotelId, StatutOffre.COMPLET);
             }
         }
+=======
+        Offre o = offreRepository.findByIdForUpdate(offre.getIdOffre())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Offre introuvable"));
+
+        Integer placesDisponibles = o.getNombrePlaces();
+        if (placesDisponibles == null || placesDisponibles < quantite) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le nombre de places disponibles est insuffisant");
+        }
+
+        o.setNombrePlaces(placesDisponibles - quantite);
+        if (o.getNombrePlaces() == 0) {
+            o.setStatut(StatutOffre.COMPLET);
+        }
+        offreRepository.save(o);
+>>>>>>> origin/main
 
         Reservation reservation = new Reservation();
         reservation.setPayment(payment);
         reservation.setUser(user);
+<<<<<<< HEAD
         reservation.setOffre(offreRepository.getReferenceById(offreId));
         reservation.setQuantite(quantite);
         reservation.setNombreChambres(nombreChambres);
         reservation.setRemarque(remarque);
         reservation.setStatut(StatutReservation.ACTIVE);
+=======
+        reservation.setOffre(o);
+        reservation.setQuantite(quantite);
+        reservation.setNombreChambres(nombreChambres);
+        reservation.setRemarque(remarque);
+>>>>>>> origin/main
         return reservationRepository.save(reservation);
     }
 
     @Transactional(readOnly = true)
+<<<<<<< HEAD
     public AnnulationPreviewDto getAnnulationPreview(Long reservationId, String userEmail) {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable"));
@@ -313,4 +361,28 @@ public class ReservationService {
                 .userEmail(r.getUser() != null ? r.getUser().getEmail() : null)
                 .build();
     }
+=======
+    public List<ReservationResponse> getUserReservations(String email) {
+        return reservationRepository.findByUser_EmailOrderByCreatedAtDesc(email).stream()
+                .map(r -> ReservationResponse.builder()
+                        .id(r.getId())
+                        .offreId(r.getOffre().getIdOffre())
+                        .nomOffre(r.getOffre().getNomOffre())
+                        .quantite(r.getQuantite())
+                        .nombreChambres(r.getNombreChambres())
+                        .remarque(r.getRemarque())
+                        .montantTotal(r.getPayment() != null && r.getPayment().getAmountMinorUnit() != null
+                                ? BigDecimal.valueOf(
+                                        r.getPayment().getAmountMinorUnit(),
+                                        java.util.Currency.getInstance(r.getPayment().getCurrency())
+                                                .getDefaultFractionDigits())
+                                : null)
+                        .paymentRef(r.getPayment() != null ? r.getPayment().getPaymentRef() : null)
+                        .paymentStatus(r.getPayment() != null ? r.getPayment().getStatus().name() : null)
+                        .currency(r.getPayment() != null ? r.getPayment().getCurrency() : null)
+                        .createdAt(r.getCreatedAt())
+                        .build())
+                .collect(Collectors.toList());
+    }
+>>>>>>> origin/main
 }

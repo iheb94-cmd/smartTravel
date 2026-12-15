@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+<<<<<<< HEAD
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -21,16 +22,26 @@ import com.stripe.android.PaymentConfiguration
 import com.stripe.android.paymentsheet.PaymentSheet
 import com.stripe.android.paymentsheet.PaymentSheetResult
 import kotlinx.coroutines.launch
+=======
+import androidx.navigation.fragment.findNavController
+import com.isetr.smarttravel.R
+import com.isetr.smarttravel.data.local.SessionManager
+import com.isetr.smarttravel.databinding.FragmentReservationConfigBinding
+>>>>>>> origin/main
 import java.util.Locale
 
 class ReservationConfigFragment : Fragment(R.layout.fragment_reservation_config) {
 
+<<<<<<< HEAD
     private val paymentViewModel: PaymentViewModel by activityViewModels()
 
+=======
+>>>>>>> origin/main
     private val offreId by lazy { requireArguments().getInt("offreId") }
     private val nomOffre by lazy { requireArguments().getString("nomOffre").orEmpty() }
     private val prixTotalUnit by lazy { requireArguments().getDouble("prixTotal", 0.0) }
     private val nombrePlacesMax by lazy { requireArguments().getInt("nombrePlaces", 1) }
+<<<<<<< HEAD
     private val rawChambresDisponibles by lazy {
         if (requireArguments().containsKey("chambresDisponibles")) {
             requireArguments().getInt("chambresDisponibles")
@@ -40,29 +51,38 @@ class ReservationConfigFragment : Fragment(R.layout.fragment_reservation_config)
             null
         }
     }
+=======
+>>>>>>> origin/main
     private val hasHotel by lazy { requireArguments().getBoolean("hasHotel", true) }
 
     private var quantite = 1
     private var nombreChambres = 1
 
+<<<<<<< HEAD
     private lateinit var paymentSheet: PaymentSheet
     private var activePaymentIntentId: String? = null
 
+=======
+>>>>>>> origin/main
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         val b = FragmentReservationConfigBinding.bind(view)
+<<<<<<< HEAD
         paymentSheet = PaymentSheet(this, ::onPaymentSheetResult)
 
         paymentViewModel.resetPaymentState()
 
         quantite = 1
         nombreChambres = 1
+=======
+>>>>>>> origin/main
 
         b.btnBack.setOnClickListener { findNavController().popBackStack() }
         b.tvNomOffre.text = nomOffre
         b.tvPrixUnitaire.text = String.format(Locale.US, "Prix unitaire : %.2f TND", prixTotalUnit)
 
+<<<<<<< HEAD
         val maxPersons = maxOf(1, nombrePlacesMax)
         b.tvMaxPersons.text = "Places disponibles : $maxPersons"
 
@@ -81,11 +101,31 @@ class ReservationConfigFragment : Fragment(R.layout.fragment_reservation_config)
             if (quantite < maxPersons) {
                 quantite++
                 updateUi(b, maxPersons)
+=======
+        val maxPlaces = maxOf(1, nombrePlacesMax)
+        b.tvMaxPersons.text = "Places disponibles : $maxPlaces"
+
+        b.cardRooms.isVisible = hasHotel
+
+        updateCountersAndTotal(b, maxPlaces)
+
+        b.btnMinPersons.setOnClickListener {
+            if (quantite > 1) {
+                quantite--
+                updateCountersAndTotal(b, maxPlaces)
+            }
+        }
+        b.btnPlusPersons.setOnClickListener {
+            if (quantite < maxPlaces) {
+                quantite++
+                updateCountersAndTotal(b, maxPlaces)
+>>>>>>> origin/main
             } else {
                 Toast.makeText(requireContext(), "Nombre maximum de places atteint", Toast.LENGTH_SHORT).show()
             }
         }
 
+<<<<<<< HEAD
         // Compteur de chambres
         b.btnMinRooms.setOnClickListener {
             if (nombreChambres > 1) {
@@ -106,10 +146,24 @@ class ReservationConfigFragment : Fragment(R.layout.fragment_reservation_config)
         }
 
         // Bouton de paiement
+=======
+        b.btnMinRooms.setOnClickListener {
+            if (nombreChambres > 1) {
+                nombreChambres--
+                updateCountersAndTotal(b, maxPlaces)
+            }
+        }
+        b.btnPlusRooms.setOnClickListener {
+            nombreChambres++
+            updateCountersAndTotal(b, maxPlaces)
+        }
+
+>>>>>>> origin/main
         b.btnProceedPayment.setOnClickListener {
             if (!SessionManager(requireContext()).isLoggedIn()) {
                 Toast.makeText(requireContext(), "Connectez-vous pour réserver", Toast.LENGTH_SHORT).show()
                 findNavController().navigate(R.id.loginFragment)
+<<<<<<< HEAD
                 return@setOnClickListener
             }
 
@@ -224,10 +278,26 @@ class ReservationConfigFragment : Fragment(R.layout.fragment_reservation_config)
                         else -> {}
                     }
                 }
+=======
+            } else {
+                val remarque = b.etRemarque.text?.toString()?.trim().orEmpty()
+                val totalAmount = prixTotalUnit * quantite
+
+                val args = Bundle().apply {
+                    putInt("offreId", offreId)
+                    putString("nomOffre", nomOffre)
+                    putInt("quantite", quantite)
+                    putInt("nombreChambres", if (hasHotel) nombreChambres else 1)
+                    putDouble("montantTotal", totalAmount)
+                    putString("remarque", remarque)
+                }
+                findNavController().navigate(R.id.paiementCarteFragment, args)
+>>>>>>> origin/main
             }
         }
     }
 
+<<<<<<< HEAD
     private fun calculateMaxRooms(): Int {
         if (!hasHotel) return 1
         val hotelRooms = rawChambresDisponibles
@@ -244,18 +314,28 @@ class ReservationConfigFragment : Fragment(R.layout.fragment_reservation_config)
             nombreChambres = maxRooms
         }
 
+=======
+    private fun updateCountersAndTotal(b: FragmentReservationConfigBinding, maxPlaces: Int) {
+>>>>>>> origin/main
         b.tvPersonsCount.text = quantite.toString()
         b.tvRoomsCount.text = nombreChambres.toString()
 
         b.btnMinPersons.isEnabled = quantite > 1
+<<<<<<< HEAD
         b.btnPlusPersons.isEnabled = quantite < maxPersons
 
         b.btnMinRooms.isEnabled = hasHotel && nombreChambres > 1
         b.btnPlusRooms.isEnabled = hasHotel && nombreChambres < maxRooms
+=======
+        b.btnPlusPersons.isEnabled = quantite < maxPlaces
+
+        b.btnMinRooms.isEnabled = nombreChambres > 1
+>>>>>>> origin/main
 
         val total = prixTotalUnit * quantite
         b.tvMontantTotal.text = String.format(Locale.US, "%.2f TND", total)
     }
+<<<<<<< HEAD
 
     private fun onPaymentSheetResult(result: PaymentSheetResult) {
         when (result) {
@@ -284,4 +364,6 @@ class ReservationConfigFragment : Fragment(R.layout.fragment_reservation_config)
             }
         }
     }
+=======
+>>>>>>> origin/main
 }
