@@ -1,4 +1,3 @@
-
 package com.example.SmartTravel.dto;
 
 import com.example.SmartTravel.enums.StatutOffre;
@@ -42,10 +41,13 @@ public class OffreDto {
     @NotNull(message = "Le statut est obligatoire")
     private StatutOffre statut;
 
-    // Informations retournées pour l'affichage Angular
+    // Informations retournées pour l'affichage
     private String nomVol;
     private String nomHotel;
     private String nomCircuit;
     private String agentNom;
     private Long agentId;
+
+    private Integer placesDisponibles;
+    private Integer chambresDisponibles;
 }

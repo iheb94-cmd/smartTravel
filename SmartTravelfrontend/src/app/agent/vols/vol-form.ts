@@ -11,6 +11,12 @@ import { Vol } from './vol.model';
 import { VolService } from './vol.service';
 import { getErrorMessage } from '../error-message';
 
+// Formate une date en format local attendu par <input type="datetime-local"> : YYYY-MM-DDTHH:mm
+function toDatetimeLocalValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 // Contrôles qui portent sur plusieurs champs à la fois
 function volCoherence(group: AbstractControl): ValidationErrors | null {
   const depart = String(group.get('villeDepart')?.value ?? '').trim().toLowerCase();
@@ -20,7 +26,16 @@ function volCoherence(group: AbstractControl): ValidationErrors | null {
 
   const errors: ValidationErrors = {};
   if (depart && arrivee && depart === arrivee) errors['memeVille'] = true;
+
+  // Date et heure de départ >= maintenant (minute courante)
+  if (dd) {
+    const nowLocal = toDatetimeLocalValue(new Date());
+    if (String(dd) < nowLocal) errors['departPasse'] = true;
+  }
+
+  // Date et heure d'arrivée > date et heure de départ
   if (dd && da && new Date(da) <= new Date(dd)) errors['datesIncoherentes'] = true;
+
   return Object.keys(errors).length ? errors : null;
 }
 
@@ -125,7 +140,8 @@ export class VolForm implements OnInit {
     if (!this.form.touched) return [];
     const list: string[] = [];
     if (this.form.errors?.['memeVille']) list.push("La ville d'arrivée doit être différente de la ville de départ");
-    if (this.form.errors?.['datesIncoherentes']) list.push("La date d'arrivée doit être après la date de départ");
+    if (this.form.errors?.['departPasse']) list.push("La date et l'heure de départ doivent être à partir de maintenant");
+    if (this.form.errors?.['datesIncoherentes']) list.push("La date et l'heure d'arrivée doivent être après la date et l'heure de départ");
     return list;
   }
 

@@ -1,18 +1,20 @@
-
 package com.example.SmartTravel.service;
 
 import com.example.SmartTravel.dto.HotelDto;
 import com.example.SmartTravel.entity.Hotel;
 import com.example.SmartTravel.entity.User;
+import com.example.SmartTravel.enums.StatutOffre;
 import com.example.SmartTravel.exception.NotFoundException;
 import com.example.SmartTravel.mapper.HotelMapper;
 import com.example.SmartTravel.repository.HotelRepository;
+import com.example.SmartTravel.repository.OffreRepository;
 import com.example.SmartTravel.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -23,8 +25,10 @@ public class HotelService {
 
     private final HotelRepository hotelRepository;
     private final UserRepository userRepository;
+    private final OffreRepository offreRepository;
 
     // Afficher tous les hôtels ou rechercher
+    @Transactional(readOnly = true)
     public List<HotelDto> findAll(String q) {
 
         List<Hotel> hotels = (q == null || q.isBlank())
@@ -37,11 +41,13 @@ public class HotelService {
     }
 
     // Afficher un hôtel par son ID
+    @Transactional(readOnly = true)
     public HotelDto findById(Long id) {
         return HotelMapper.toDto(getOrThrow(id));
     }
 
     // Ajouter un hôtel
+    @Transactional
     public HotelDto create(HotelDto dto, String agentEmail) {
 
         User agent = userRepository.findByEmail(agentEmail)
@@ -61,6 +67,7 @@ public class HotelService {
     }
 
     // Modifier un hôtel
+    @Transactional
     public HotelDto update(Long id, HotelDto dto) {
 
         Hotel hotel = getOrThrow(id);
@@ -68,14 +75,29 @@ public class HotelService {
         HotelMapper.copyToEntity(dto, hotel);
 
         // L'agent d'origine reste inchangé
-        return HotelMapper.toDto(
-                hotelRepository.save(hotel)
-        );
+
+        Hotel saved = hotelRepository.saveAndFlush(hotel);
+
+        if (saved.getStatut() != StatutOffre.DISPONIBLE) {
+            offreRepository.updateStatutByHotel(saved.getIdHotel(), saved.getStatut());
+        }
+
+        offreRepository.reopenByHotel(saved.getIdHotel());
+
+        return HotelMapper.toDto(saved);
     }
 
     // Supprimer un hôtel
+    @Transactional
     public void delete(Long id) {
-        hotelRepository.delete(getOrThrow(id));
+        Hotel hotel = getOrThrow(id);
+
+        if (offreRepository.existsByHotel_IdHotel(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cet hôtel est utilisé par une ou plusieurs offres. Supprimez d'abord ces offres.");
+        }
+
+        hotelRepository.delete(hotel);
     }
 
     // Vérifier l'existence de l'hôtel
@@ -84,6 +106,8 @@ public class HotelService {
                 .orElseThrow(() ->
                         new NotFoundException("Hôtel introuvable"));
     }
+
+    @Transactional(readOnly = true)
     public HotelDto getByIdPublic(Long id) {
         Hotel hotel = hotelRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Hôtel introuvable"));

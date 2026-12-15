@@ -1,4 +1,3 @@
-
 <div class="page-container">
 
   <!-- En-tête -->
@@ -52,6 +51,11 @@
             id="dateDebut"
             type="date"
             formControlName="dateDebut">
+
+          @if (offreForm.get('dateDebut')?.touched &&
+               offreForm.hasError('debutPasse')) {
+            <small class="field-error">La date de début doit être à partir d'aujourd'hui.</small>
+          }
         </div>
 
         <div class="form-group">
@@ -60,6 +64,11 @@
             id="dateFin"
             type="date"
             formControlName="dateFin">
+
+          @if (offreForm.get('dateFin')?.touched &&
+               offreForm.hasError('datesIncoherentes')) {
+            <small class="field-error">La date de fin doit être égale ou postérieure à la date de début.</small>
+          }
         </div>
 
       </div>
@@ -84,7 +93,7 @@
           <select id="volId" formControlName="volId">
             <option [ngValue]="null">-- Sélectionner un vol --</option>
 
-            @for (vol of vols; track vol.idVol) {
+            @for (vol of filteredVols; track vol.idVol) {
               <option [ngValue]="vol.idVol">
                 {{ vol.numeroVol }} - {{ vol.compagnie }}
                 ({{ vol.villeDepart }} → {{ vol.villeArrivee }})
@@ -92,8 +101,8 @@
             }
           </select>
 
-          @if (vols.length === 0) {
-            <small class="field-info">Aucun vol disponible.</small>
+          @if (filteredVols.length === 0) {
+            <small class="field-info">Aucun vol disponible pour cette destination.</small>
           }
         </div>
 
@@ -104,15 +113,15 @@
           <select id="hotelId" formControlName="hotelId">
             <option [ngValue]="null">-- Sélectionner un hôtel --</option>
 
-            @for (hotel of hotels; track hotel.idHotel) {
+            @for (hotel of filteredHotels; track hotel.idHotel) {
               <option [ngValue]="hotel.idHotel">
                 {{ hotel.nom }} - {{ hotel.ville }}, {{ hotel.pays }}
               </option>
             }
           </select>
 
-          @if (hotels.length === 0) {
-            <small class="field-info">Aucun hôtel disponible.</small>
+          @if (filteredHotels.length === 0) {
+            <small class="field-info">Aucun hôtel disponible pour cette destination.</small>
           }
         </div>
 
@@ -123,15 +132,15 @@
           <select id="circuitId" formControlName="circuitId">
             <option [ngValue]="null">-- Sélectionner un circuit --</option>
 
-            @for (circuit of circuits; track circuit.idCircuit) {
+            @for (circuit of filteredCircuits; track circuit.idCircuit) {
               <option [ngValue]="circuit.idCircuit">
                 {{ circuit.titre }} - {{ circuit.pays }}
               </option>
             }
           </select>
 
-          @if (circuits.length === 0) {
-            <small class="field-info">Aucun circuit disponible.</small>
+          @if (filteredCircuits.length === 0) {
+            <small class="field-info">Aucun circuit disponible pour cette destination.</small>
           }
         </div>
 
@@ -162,13 +171,26 @@
         </div>
 
         <div class="form-group">
-          <label for="nombrePlaces">Nombre de places *</label>
+          <label for="nombrePlaces">
+            Nombre de places *
+            @if (maxPlacesVol !== null) {
+              <span>(max : {{ maxPlacesVol }})</span>
+            }
+          </label>
           <input
             id="nombrePlaces"
             type="number"
             min="1"
+            [max]="maxPlacesVol"
             formControlName="nombrePlaces"
             placeholder="Ex : 10">
+
+          @if (offreForm.get('nombrePlaces')?.touched &&
+               offreForm.hasError('placesDepassees')) {
+            <small class="field-error">
+              Le nombre de places ne doit pas dépasser {{ maxPlacesVol }} (places du vol).
+            </small>
+          }
         </div>
 
         <div class="form-group full-width">

@@ -1,10 +1,10 @@
-
 package com.example.SmartTravel.entity;
 
 import com.example.SmartTravel.enums.StatutOffre;
 import jakarta.persistence.*;
 import lombok.Data;
-import org.hibernate.engine.internal.Cascade;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -63,6 +63,9 @@ public class Hotel {
     @ManyToOne(optional = false)
     @JoinColumn(name = "agent_id", nullable = false)
     private User agent;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.REMOVE)
     private List<Offre> offres = new ArrayList<>();
 }
