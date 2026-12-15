@@ -110,4 +110,22 @@
             android:textSize="16sp"
             android:visibility="gone" />
     </FrameLayout>
+
+    <!-- Bouton Assistant IA -->
+    <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAssistantIA"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:text="✦ Assistant IA - Planifiez votre voyage"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/navy"
+            app:cornerRadius="16dp" />
+
 </LinearLayout>

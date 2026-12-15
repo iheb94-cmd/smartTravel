@@ -24,6 +24,9 @@ class OffersFragment : Fragment(R.layout.fragment_offre_list) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentOffreListBinding.bind(view)
+        b.btnAssistantIA.setOnClickListener {
+            findNavController().navigate(R.id.action_offers_to_ai)
+        }
 
         val adapter = OffreAdapter(
             onDetails = { offre ->

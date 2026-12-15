@@ -9,6 +9,7 @@ import com.isetr.smarttravel.data.model.PaymentResponse
 import com.isetr.smarttravel.data.model.ReservationResponse
 import com.isetr.smarttravel.data.remote.PaymentApi
 import com.isetr.smarttravel.data.remote.RetrofitClient
+
 import retrofit2.Response
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
@@ -70,6 +71,4 @@ class PaymentRepository(private val api: PaymentApi = RetrofitClient.paymentApi)
     } catch (e: Exception) {
         null
     }
-}
-class PaymentRepository {
 }

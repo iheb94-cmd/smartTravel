@@ -3,14 +3,27 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     app:startDestination="@id/offersFragment">
 
+
     <fragment
-        android:id="@+id/offersFragment"
-        android:name="com.isetr.smarttravel.ui.offers.OffersFragment"
-        android:label="Offres">
+            android:id="@+id/offersFragment"
+            android:name="com.isetr.smarttravel.ui.offers.OffersFragment"
+            android:label="Offres">
+
         <action
-            android:id="@+id/action_offers_to_details"
-            app:destination="@id/offerDetailsFragment" />
+                android:id="@+id/action_offers_to_details"
+                app:destination="@id/offerDetailsFragment" />
+
+        <action
+                android:id="@+id/action_offers_to_ai"
+                app:destination="@id/aiChatFragment" />
+
     </fragment>
+
+    <fragment
+            android:id="@+id/aiChatFragment"
+            android:name="com.isetr.smarttravel.ui.ai.AiChatFragment"
+            android:label="Assistant IA" />
+
 
     <fragment
         android:id="@+id/offerDetailsFragment"

@@ -20,5 +20,4 @@ interface PaymentApi {
     @GET("reservations/me")
     suspend fun getMyReservations(): Response<List<ReservationResponse>>
 }
-interface PaymentApi {
-}
+

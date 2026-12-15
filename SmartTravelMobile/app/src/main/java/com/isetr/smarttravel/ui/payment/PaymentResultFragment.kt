@@ -75,5 +75,4 @@ class PaymentResultFragment : Fragment(R.layout.fragment_payment_result) {
         if (!nav.popBackStack(R.id.offersFragment, false)) nav.navigate(R.id.offersFragment)
     }
 }
-class PaymentResultFragment {
-}
+

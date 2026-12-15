@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import com.example.SmartTravel.enums.StatutOffre;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,4 +23,11 @@ public interface OffreRepository extends JpaRepository<Offre, Long> {
     @EntityGraph(attributePaths = {"vol", "hotel", "circuit", "agent"})
     @Query("select o from Offre o where o.idOffre = :id")
     Optional<Offre> findByIdForUpdate(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = {"vol", "hotel", "circuit"})
+    List<Offre> findByStatutAndNombrePlacesGreaterThan(
+            StatutOffre statut,
+            Integer nombrePlaces
+    );
+
 }

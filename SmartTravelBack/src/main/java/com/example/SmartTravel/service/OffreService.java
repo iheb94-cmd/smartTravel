@@ -9,7 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.example.SmartTravel.enums.StatutOffre;
 import java.util.List;
 
 @Service
@@ -147,5 +147,16 @@ public class OffreService {
                         HttpStatus.NOT_FOUND, "Offre introuvable"));
 
         return OffreMapper.toDto(offre);
+    }
+
+    public List<OffreDto> getOffresRecommandables() {
+        return offreRepository
+                .findByStatutAndNombrePlacesGreaterThan(
+                        StatutOffre.DISPONIBLE,
+                        0
+                )
+                .stream()
+                .map(OffreMapper::toDto)
+                .toList();
     }
 }
