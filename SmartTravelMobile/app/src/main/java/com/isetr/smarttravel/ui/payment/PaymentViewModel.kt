@@ -2,6 +2,7 @@ package com.isetr.smarttravel.ui.payment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.isetr.smarttravel.data.model.AnnulationPreviewResponse
 import com.isetr.smarttravel.data.model.CreatePaymentIntentRequest
 import com.isetr.smarttravel.data.model.PaymentResponse
 import com.isetr.smarttravel.data.model.ReservationResponse
@@ -26,9 +27,17 @@ class PaymentViewModel(
     private val _reservationsState = MutableStateFlow<UiState<List<ReservationResponse>>>(UiState.Idle)
     val reservationsState: StateFlow<UiState<List<ReservationResponse>>> = _reservationsState
 
+    private val _cancelPreviewState = MutableStateFlow<UiState<AnnulationPreviewResponse>>(UiState.Idle)
+    val cancelPreviewState: StateFlow<UiState<AnnulationPreviewResponse>> = _cancelPreviewState
+
+    private val _cancelState = MutableStateFlow<UiState<ReservationResponse>>(UiState.Idle)
+    val cancelState: StateFlow<UiState<ReservationResponse>> = _cancelState
+
     private var intentJob: Job? = null
     private var confirmJob: Job? = null
     private var resJob: Job? = null
+    private var cancelPreviewJob: Job? = null
+    private var cancelJob: Job? = null
 
     fun createIntent(request: CreatePaymentIntentRequest) {
         if (_intentState.value is UiState.Loading) return
@@ -73,6 +82,41 @@ class PaymentViewModel(
                 UiState.Error(e.localizedMessage ?: "Erreur lors du chargement des réservations")
             }
         }
+    }
+
+    fun getAnnulationPreview(reservationId: Long) {
+        cancelPreviewJob?.cancel()
+        _cancelPreviewState.value = UiState.Loading
+        cancelPreviewJob = viewModelScope.launch {
+            _cancelPreviewState.value = try {
+                when (val r = repository.getAnnulationPreview(reservationId)) {
+                    is AuthResult.Success -> UiState.Success(r.data)
+                    is AuthResult.Error -> UiState.Error(r.message)
+                }
+            } catch (e: Exception) {
+                UiState.Error(e.localizedMessage ?: "Erreur lors du calcul des frais d'annulation")
+            }
+        }
+    }
+
+    fun annulerReservation(reservationId: Long) {
+        cancelJob?.cancel()
+        _cancelState.value = UiState.Loading
+        cancelJob = viewModelScope.launch {
+            _cancelState.value = try {
+                when (val r = repository.annulerReservation(reservationId)) {
+                    is AuthResult.Success -> UiState.Success(r.data)
+                    is AuthResult.Error -> UiState.Error(r.message)
+                }
+            } catch (e: Exception) {
+                UiState.Error(e.localizedMessage ?: "Erreur lors de l'annulation de la réservation")
+            }
+        }
+    }
+
+    fun resetCancelState() {
+        _cancelPreviewState.value = UiState.Idle
+        _cancelState.value = UiState.Idle
     }
 
     fun resetPaymentState() {

@@ -31,11 +31,6 @@
     </fragment>
 
     <fragment
-        android:id="@+id/paiementCarteFragment"
-        android:name="com.isetr.smarttravel.ui.offers.PaiementCarteFragment"
-        android:label="Paiement sécurisé" />
-
-    <fragment
         android:id="@+id/registerFragment"
         android:name="com.isetr.smarttravel.ui.auth.RegisterFragment"
         android:label="Inscription">
@@ -91,7 +86,9 @@
         android:label="Paiement">
         <argument
             android:name="paymentRef"
-            app:argType="string" />
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
     </fragment>
 
     <fragment

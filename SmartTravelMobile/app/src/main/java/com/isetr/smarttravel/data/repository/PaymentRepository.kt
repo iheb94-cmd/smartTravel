@@ -2,6 +2,7 @@ package com.isetr.smarttravel.data.repository
 
 import android.util.Log
 import com.google.gson.Gson
+import com.isetr.smarttravel.data.model.AnnulationPreviewResponse
 import com.isetr.smarttravel.data.model.ConfirmPaymentRequest
 import com.isetr.smarttravel.data.model.CreatePaymentIntentRequest
 import com.isetr.smarttravel.data.model.ErrorResponse
@@ -28,6 +29,16 @@ class PaymentRepository(private val api: PaymentApi = RetrofitClient.paymentApi)
     suspend fun getMyReservations(): AuthResult<List<ReservationResponse>> =
         safeCall("Impossible de récupérer vos réservations") {
             api.getMyReservations()
+        }
+
+    suspend fun getAnnulationPreview(reservationId: Long): AuthResult<AnnulationPreviewResponse> =
+        safeCall("Impossible d'obtenir l'aperçu de l'annulation") {
+            api.getAnnulationPreview(reservationId)
+        }
+
+    suspend fun annulerReservation(reservationId: Long): AuthResult<ReservationResponse> =
+        safeCall("Impossible d'annuler la réservation") {
+            api.annulerReservation(reservationId)
         }
 
     private suspend fun <T> safeCall(
