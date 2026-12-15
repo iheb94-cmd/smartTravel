@@ -23,16 +23,24 @@ class OffersFragment : Fragment(R.layout.fragment_offre_list) {
     private val viewModel: OffersViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
         val b = FragmentOffreListBinding.bind(view)
 
         val adapter = OffreAdapter(
             onDetails = { offre ->
-                val args = Bundle().apply { putInt("offreId", offre.idOffre) }
-                findNavController().navigate(R.id.action_offers_to_details, args)
+                val args = Bundle().apply {
+                    putInt("offreId", offre.idOffre)
+                }
+
+                findNavController().navigate(
+                    R.id.action_offers_to_details,
+                    args
+                )
             },
             onReserver = { offre ->
                 if (SessionManager(requireContext()).isLoggedIn()) {
-<<<<<<< HEAD
+
                     val args = Bundle().apply {
                         putInt("offreId", offre.idOffre)
                         putString("nomOffre", offre.nomOffre)
@@ -40,53 +48,59 @@ class OffersFragment : Fragment(R.layout.fragment_offre_list) {
                         putInt("nombrePlaces", offre.nombrePlaces)
                         putBoolean("hasHotel", offre.hotelId > 0)
                     }
-                    findNavController().navigate(R.id.reservationConfigFragment, args)
-=======
-                    Toast.makeText(requireContext(), "Réserver : ${offre.nomOffre}", Toast.LENGTH_SHORT).show()
-                    // TODO: appel API réservation
->>>>>>> origin/main
+
+                    findNavController().navigate(
+                        R.id.reservationConfigFragment,
+                        args
+                    )
+
                 } else {
-                    Toast.makeText(requireContext(), "Connectez-vous pour réserver", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        requireContext(),
+                        "Connectez-vous pour réserver",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
                     findNavController().navigate(R.id.loginFragment)
                 }
             }
         )
+
         b.recycler.layoutManager = LinearLayoutManager(requireContext())
         b.recycler.adapter = adapter
 
-<<<<<<< HEAD
         // Recherche
-=======
-        // 1) el recherche
->>>>>>> origin/main
-        b.etSearch.doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
+        b.etSearch.doAfterTextChanged {
+            viewModel.setQuery(it?.toString().orEmpty())
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.offres.collect { state ->
+
                     b.progress.isVisible = state is UiState.Loading
-<<<<<<< HEAD
-=======
-                    // 2) 7adhfet el ligne "b.error.isVisible = state is UiState.Error"
->>>>>>> origin/main
+
                     when (state) {
                         is UiState.Success -> {
                             adapter.submitList(state.data)
                             b.error.isVisible = state.data.isEmpty()
-                            if (state.data.isEmpty()) b.error.text = "Aucune offre trouvée"
+
+                            if (state.data.isEmpty()) {
+                                b.error.text = "Aucune offre trouvée"
+                            }
                         }
+
                         is UiState.Error -> {
                             b.error.isVisible = true
                             b.error.text = state.message
                         }
-                        else -> b.error.isVisible = false
+
+                        else -> {
+                            b.error.isVisible = false
+                        }
                     }
                 }
             }
         }
     }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> origin/main

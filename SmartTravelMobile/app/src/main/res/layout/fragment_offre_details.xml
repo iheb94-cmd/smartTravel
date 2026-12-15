@@ -236,7 +236,4 @@
             app:cornerRadius="16dp" />
     </LinearLayout>
 </ScrollView>
-<<<<<<< HEAD
-=======
-</ScrollView>
->>>>>>> origin/main
+

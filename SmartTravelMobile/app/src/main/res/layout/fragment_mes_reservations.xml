@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-<<<<<<< HEAD
-=======
     xmlns:app="http://schemas.android.com/apk/res-auto"
->>>>>>> origin/main
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F4F6FA"
@@ -17,11 +14,6 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-<<<<<<< HEAD
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-=======
         <ImageView
             android:id="@+id/btnBack"
             android:layout_width="40dp"
@@ -38,7 +30,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
->>>>>>> origin/main
             android:text="Mes réservations"
             android:textColor="@color/navy"
             android:textSize="22sp"
@@ -73,8 +64,8 @@
         android:id="@+id/recyclerReservations"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
         android:layout_marginTop="16dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="12dp" />
 

@@ -23,7 +23,6 @@ data class PaymentResponse(
     val message: String? = null
 )
 
-<<<<<<< HEAD
 data class AnnulationPreviewResponse(
     val fraisPourcent: Int,
     val montantFrais: Double,
@@ -31,8 +30,6 @@ data class AnnulationPreviewResponse(
     val devise: String? = "TND"
 )
 
-=======
->>>>>>> origin/main
 data class ReservationResponse(
     val id: Int,
     val offreId: Int,
@@ -44,11 +41,8 @@ data class ReservationResponse(
     val currency: String? = "TND",
     val paymentRef: String?,
     val paymentStatus: String?,
-<<<<<<< HEAD
     val statut: String? = "ACTIVE",
     val annuleeAt: String? = null,
     val dateDebut: String? = null,
-=======
->>>>>>> origin/main
     val createdAt: String?
 )

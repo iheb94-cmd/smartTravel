@@ -16,22 +16,12 @@ import androidx.navigation.fragment.findNavController
 import coil.load
 import com.isetr.smarttravel.R
 import com.isetr.smarttravel.data.local.SessionManager
-<<<<<<< HEAD
 import com.isetr.smarttravel.data.model.Hotel
 import com.isetr.smarttravel.data.model.Offre
-=======
-import com.isetr.smarttravel.data.model.Offre
-import com.isetr.smarttravel.R
-import com.isetr.smarttravel.data.local.SessionManager
->>>>>>> origin/main
 import com.isetr.smarttravel.data.remote.RetrofitClient
 import com.isetr.smarttravel.databinding.DialogDetailBinding
 import com.isetr.smarttravel.databinding.FragmentOffreDetailsBinding
 import com.isetr.smarttravel.ui.auth.UiState
-<<<<<<< HEAD
-=======
-import coil.load
->>>>>>> origin/main
 import kotlinx.coroutines.launch
 
 class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
@@ -43,13 +33,8 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
     }
 
     private var currentOffre: Offre? = null
-<<<<<<< HEAD
     private var currentHotel: Hotel? = null
     private var hasHotel: Boolean = false
-=======
-    private var hasHotel: Boolean = false
-    private val offreId by lazy { requireArguments().getInt("offreId") }
->>>>>>> origin/main
 
     private fun imageUrl(path: String?): String? = when {
         path.isNullOrBlank() -> null
@@ -65,13 +50,8 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
         val d = DialogDetailBinding.inflate(layoutInflater)
         d.tvTitle.text = title
 
-<<<<<<< HEAD
-=======
-    private fun showDetailsDialog(title: String, image: String?, message: String) {
-        val d = DialogDetailBinding.inflate(layoutInflater)
-        d.tvTitle.text = title
->>>>>>> origin/main
         val url = imageUrl(image)
+
         if (url != null) {
             d.ivImage.load(url)
         } else {
@@ -109,7 +89,7 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
             findNavController().popBackStack()
         }
 
-        // ===== BOUTON RESERVER =====
+        // Bouton réserver
         b.btnReserver.setOnClickListener {
             if (!SessionManager(requireContext()).isLoggedIn()) {
                 Toast.makeText(
@@ -117,98 +97,81 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                     "Connectez-vous pour réserver",
                     Toast.LENGTH_SHORT
                 ).show()
+
                 findNavController().navigate(R.id.loginFragment)
             } else {
                 val o = currentOffre
+
                 if (o != null) {
-<<<<<<< HEAD
-                    val maxPlaces = if ((o.placesDisponibles ?: 0) > 0) o.placesDisponibles!! else o.nombrePlaces
+                    val maxPlaces =
+                        if ((o.placesDisponibles ?: 0) > 0) {
+                            o.placesDisponibles!!
+                        } else {
+                            o.nombrePlaces
+                        }
+
                     val maxRooms = currentHotel?.nombreChambres
                         ?: o.chambresDisponibles
                         ?: 1
 
-=======
->>>>>>> origin/main
                     val args = Bundle().apply {
                         putInt("offreId", o.idOffre)
                         putString("nomOffre", o.nomOffre)
                         putDouble("prixTotal", o.prixTotal)
-<<<<<<< HEAD
                         putInt("nombrePlaces", maxPlaces)
                         putInt("chambresDisponibles", maxRooms)
-=======
-                        putInt("nombrePlaces", o.nombrePlaces)
->>>>>>> origin/main
                         putBoolean("hasHotel", hasHotel || o.hotelId > 0)
                     }
-                    findNavController().navigate(R.id.reservationConfigFragment, args)
+
+                    findNavController().navigate(
+                        R.id.reservationConfigFragment,
+                        args
+                    )
                 }
             }
         }
 
-        // ===== DETAILS OFFRE =====
-<<<<<<< HEAD
-=======
-        d.btnClose.setOnClickListener { dialog.dismiss() }
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.show()
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val b = FragmentOffreDetailsBinding.bind(view)
-        viewModel.load(offreId)
-
-        b.btnBackToList.setOnClickListener { findNavController().popBackStack() }
-
->>>>>>> origin/main
+        // Chargement des détails
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.details.collect { state ->
+
                     b.progress.isVisible = state is UiState.Loading
 
                     when (state) {
+
                         is UiState.Success -> {
                             val o = state.data.offre
                             val h = state.data.hotel
                             val c = state.data.circuit
 
                             currentOffre = o
-<<<<<<< HEAD
                             currentHotel = h
-=======
->>>>>>> origin/main
                             hasHotel = h != null || o.hotelId > 0
 
                             b.tvNom.text = o.nomOffre
                             b.tvStatut.text = "Statut : ${o.statut}"
 
-                            val isDisponible = o.statut.equals("DISPONIBLE", ignoreCase = true)
-                            if (isDisponible) {
-                                b.btnReserver.isEnabled = true
-                                b.btnReserver.text = "RÉSERVER"
-                            } else {
-                                b.btnReserver.isEnabled = false
-                                b.btnReserver.text = "INDISPONIBLE"
-                            }
+                            val isDisponible = o.statut.equals(
+                                "DISPONIBLE",
+                                ignoreCase = true
+                            )
+
+                            b.btnReserver.isEnabled = isDisponible
+                            b.btnReserver.text =
+                                if (isDisponible) "RÉSERVER" else "INDISPONIBLE"
 
                             b.tvGeneral.text =
                                 "Prix : ${o.prixTotal} TND\n" +
                                         "Places : ${o.nombrePlaces}\n" +
                                         "Du ${o.dateDebut} au ${o.dateFin}"
 
-<<<<<<< HEAD
-=======
-                            b.tvNom.text = o.nomOffre
-                            b.tvStatut.text = "Statut : ${o.statut}"
-                            b.tvGeneral.text = "Prix : ${o.prixTotal} TND\n" +
-                                    "Places : ${o.nombrePlaces}\n" +
-                                    "Du ${o.dateDebut} au ${o.dateFin}"
->>>>>>> origin/main
                             b.tvVol.text = "Vol : ${o.nomVol}"
 
-                            // ===== HOTEL =====
+                            // Détails hôtel
                             b.tvHotel.text = "Hôtel : ${o.nomHotel}"
                             b.btnHotelDetails.isVisible = true
+
                             b.btnHotelDetails.setOnClickListener {
                                 if (h == null) {
                                     Toast.makeText(
@@ -216,10 +179,6 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                                         "Détails indisponibles",
                                         Toast.LENGTH_SHORT
                                     ).show()
-<<<<<<< HEAD
-=======
-                                    Toast.makeText(requireContext(), "Détails indisponibles", Toast.LENGTH_SHORT).show()
->>>>>>> origin/main
                                 } else {
                                     showDetailsDialog(
                                         h.nom ?: o.nomHotel ?: "Hôtel",
@@ -237,9 +196,10 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                                 }
                             }
 
-                            // ===== CIRCUIT =====
+                            // Détails circuit
                             b.tvCircuit.text = "Circuit : ${o.nomCircuit}"
                             b.btnCircuitDetails.isVisible = true
+
                             b.btnCircuitDetails.setOnClickListener {
                                 if (c == null) {
                                     Toast.makeText(
@@ -247,10 +207,6 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                                         "Détails indisponibles",
                                         Toast.LENGTH_SHORT
                                     ).show()
-<<<<<<< HEAD
-=======
-                                    Toast.makeText(requireContext(), "Détails indisponibles", Toast.LENGTH_SHORT).show()
->>>>>>> origin/main
                                 } else {
                                     showDetailsDialog(
                                         c.titre ?: o.nomCircuit ?: "Circuit",
@@ -278,22 +234,6 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                             ).show()
                         }
 
-<<<<<<< HEAD
-=======
-
-                            b.btnReserver.setOnClickListener {
-                                if (SessionManager(requireContext()).isLoggedIn()) {
-                                    Toast.makeText(requireContext(), "Réserver : ${o.nomOffre}", Toast.LENGTH_SHORT).show()
-                                    // TODO: appel API réservation
-                                } else {
-                                    Toast.makeText(requireContext(), "Connectez-vous pour réserver", Toast.LENGTH_SHORT).show()
-                                    findNavController().navigate(R.id.loginFragment)
-                                }
-                            }
-                        }
-                        is UiState.Error ->
-                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
->>>>>>> origin/main
                         else -> {}
                     }
                 }
@@ -301,7 +241,3 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
         }
     }
 }
-<<<<<<< HEAD
-=======
-}
->>>>>>> origin/main
