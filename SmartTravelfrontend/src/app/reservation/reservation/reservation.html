@@ -1,0 +1,87 @@
+<div class="page-container">
+
+  <div class="header">
+    <div>
+      <h2>Réservations</h2>
+      <span class="subtitle">{{ filteredReservations().length }} réservation(s)</span>
+    </div>
+  </div>
+
+  <div class="search-container">
+    <input
+      class="search"
+      type="search"
+      placeholder="Rechercher par client, offre, référence ou statut..."
+      aria-label="Rechercher une réservation"
+      (input)="onSearch($any($event.target).value)"
+    />
+  </div>
+
+  @if (errorMessage()) {
+    <p class="alert error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="loading">Chargement des réservations...</p>
+  }
+  @else if (filteredReservations().length === 0) {
+    <div class="empty">
+      <h3>Aucune réservation trouvée</h3>
+      <p>{{ searchTerm() ? 'Modifiez votre recherche.' : 'Aucune réservation enregistrée pour le moment.' }}</p>
+    </div>
+  }
+  @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Offre</th>
+            <th>Personnes</th>
+            <th>Chambres</th>
+            <th>Montant</th>
+            <th>Paiement</th>
+            <th>Référence</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (r of filteredReservations(); track r.id) {
+            <tr>
+              <td>
+                <div class="cell-user">
+                  <span class="avatar" aria-hidden="true">
+                    {{ (r.userNom?.[0] || '') + (r.userPrenom?.[0] || '') }}
+                  </span>
+                  <div class="circuit-name">
+                    <strong>{{ r.userNom }} {{ r.userPrenom }}</strong>
+                    <small>{{ r.userEmail }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>{{ r.nomOffre || '-' }}</td>
+              <td>{{ r.quantite }}</td>
+              <td>{{ r.nombreChambres ?? '-' }}</td>
+
+              <td class="price">
+                {{ r.montantTotal | number:'1.2-2' }} {{ r.currency || 'TND' }}
+              </td>
+
+              <td>
+                <span class="badge" [class]="'badge ' + statusClass(r.paymentStatus)">
+                  {{ r.paymentStatus || '-' }}
+                </span>
+              </td>
+
+              <td>{{ r.paymentRef || '-' }}</td>
+              <td>{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

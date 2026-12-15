@@ -1,4 +1,3 @@
-
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,15 +6,32 @@ import { Circuit, StatutOffre } from './circuit.model';
 import { CircuitService } from './circuit.service';
 import { getErrorMessage } from '../error-message';
 
+// Formate une date en format local attendu par <input type="date"> : YYYY-MM-DD
+function toDateInputValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 function dateCoherence(control: AbstractControl): ValidationErrors | null {
   const depart = control.get('dateDepart')?.value;
   const retour = control.get('dateRetour')?.value;
 
-  if (depart && retour && retour < depart) {
-    return { datesIncoherentes: true };
+  const errors: ValidationErrors = {};
+
+  // Date de départ >= aujourd'hui
+  if (depart) {
+    const today = toDateInputValue(new Date());
+    if (String(depart) < today) {
+      errors['departPasse'] = true;
+    }
   }
 
-  return null;
+  // Date de retour >= date de départ
+  if (depart && retour && retour < depart) {
+    errors['datesIncoherentes'] = true;
+  }
+
+  return Object.keys(errors).length ? errors : null;
 }
 
 @Component({

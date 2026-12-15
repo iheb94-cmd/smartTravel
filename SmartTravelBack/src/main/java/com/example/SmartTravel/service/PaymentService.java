@@ -3,16 +3,31 @@ package com.example.SmartTravel.service;
 import com.example.SmartTravel.dto.ConfirmPaymentRequest;
 import com.example.SmartTravel.dto.CreatePaymentIntentRequest;
 import com.example.SmartTravel.dto.PaymentResponse;
+<<<<<<< HEAD
+import com.example.SmartTravel.entity.Hotel;
+=======
+>>>>>>> origin/main
 import com.example.SmartTravel.entity.Offre;
 import com.example.SmartTravel.entity.Payment;
 import com.example.SmartTravel.entity.Reservation;
 import com.example.SmartTravel.entity.User;
+<<<<<<< HEAD
+import com.example.SmartTravel.entity.Vol;
 import com.example.SmartTravel.enums.PaymentStatus;
 import com.example.SmartTravel.enums.StatutOffre;
+import com.example.SmartTravel.repository.HotelRepository;
+=======
+import com.example.SmartTravel.enums.PaymentStatus;
+import com.example.SmartTravel.enums.StatutOffre;
+>>>>>>> origin/main
 import com.example.SmartTravel.repository.OffreRepository;
 import com.example.SmartTravel.repository.PaymentRepository;
 import com.example.SmartTravel.repository.ReservationRepository;
 import com.example.SmartTravel.repository.UserRepository;
+<<<<<<< HEAD
+import com.example.SmartTravel.repository.VolRepository;
+=======
+>>>>>>> origin/main
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
 import com.stripe.net.RequestOptions;
@@ -35,6 +50,11 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final OffreRepository offreRepository;
+<<<<<<< HEAD
+    private final VolRepository volRepository;
+    private final HotelRepository hotelRepository;
+=======
+>>>>>>> origin/main
     private final UserRepository userRepository;
     private final ReservationRepository reservationRepository;
     private final ReservationService reservationService;
@@ -51,11 +71,21 @@ public class PaymentService {
     public PaymentService(
             PaymentRepository paymentRepository,
             OffreRepository offreRepository,
+<<<<<<< HEAD
+            VolRepository volRepository,
+            HotelRepository hotelRepository,
+=======
+>>>>>>> origin/main
             UserRepository userRepository,
             ReservationRepository reservationRepository,
             ReservationService reservationService) {
         this.paymentRepository = paymentRepository;
         this.offreRepository = offreRepository;
+<<<<<<< HEAD
+        this.volRepository = volRepository;
+        this.hotelRepository = hotelRepository;
+=======
+>>>>>>> origin/main
         this.userRepository = userRepository;
         this.reservationRepository = reservationRepository;
         this.reservationService = reservationService;
@@ -65,10 +95,32 @@ public class PaymentService {
     public PaymentResponse createPaymentIntent(CreatePaymentIntentRequest request, String email) {
         validateStripeConfiguration();
 
+<<<<<<< HEAD
+        if (request.getQuantite() == null || request.getQuantite() < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La quantité doit être au moins égale à 1");
+        }
+        int nombreChambres = request.getNombreChambres() == null ? 1 : request.getNombreChambres();
+        if (nombreChambres < 1 || nombreChambres > request.getQuantite()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le nombre de chambres doit être compris entre 1 et le nombre de personnes");
+        }
+
+        User user = findUser(email);
+        Offre offre = offreRepository.findByIdForUpdate(request.getOffreId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Offre introuvable"));
+
+        Vol vol = volRepository.findByIdForUpdate(offre.getVol().getIdVol())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vol introuvable"));
+
+        Hotel hotel = hotelRepository.findByIdForUpdate(offre.getHotel().getIdHotel())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Hôtel introuvable"));
+
+        ensureAvailability(offre, vol, hotel, request.getQuantite(), nombreChambres);
+=======
         User user = findUser(email);
         Offre offre = offreRepository.findByIdForUpdate(request.getOffreId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Offre introuvable"));
         ensureOfferAvailable(offre, request.getQuantite());
+>>>>>>> origin/main
 
         Currency currency = getCurrency();
         long amountMinorUnit = calculateAmountMinorUnit(offre.getPrixTotal(), request.getQuantite(), currency);
@@ -81,7 +133,11 @@ public class PaymentService {
         payment.setOffre(offre);
         payment.setAmountMinorUnit(amountMinorUnit);
         payment.setQuantite(request.getQuantite());
+<<<<<<< HEAD
+        payment.setNombreChambres(nombreChambres);
+=======
         payment.setNombreChambres(request.getNombreChambres());
+>>>>>>> origin/main
         payment.setRemarque(request.getRemarque());
         payment.setCurrency(currency.getCurrencyCode());
 
@@ -190,6 +246,20 @@ public class PaymentService {
                         HttpStatus.UNAUTHORIZED, "Utilisateur introuvable"));
     }
 
+<<<<<<< HEAD
+    private void ensureAvailability(Offre offre, Vol vol, Hotel hotel, int quantite, int nombreChambres) {
+        if (offre.getStatut() != StatutOffre.DISPONIBLE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette offre n'est plus disponible");
+        }
+        if (offre.getNombrePlaces() == null || quantite > offre.getNombrePlaces()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nombre de places de l'offre insuffisant");
+        }
+        if (vol.getNombrePlaces() == null || quantite > vol.getNombrePlaces()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nombre de places du vol insuffisant");
+        }
+        if (hotel.getNombreChambres() != null && nombreChambres > hotel.getNombreChambres()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nombre de chambres de l'hôtel insuffisant");
+=======
     private void ensureOfferAvailable(Offre offre, Integer quantite) {
         if (offre.getStatut() != StatutOffre.DISPONIBLE) {
             throw new ResponseStatusException(
@@ -198,6 +268,7 @@ public class PaymentService {
         if (offre.getNombrePlaces() == null || quantite > offre.getNombrePlaces()) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Nombre de places insuffisant");
+>>>>>>> origin/main
         }
     }
 

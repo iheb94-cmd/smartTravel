@@ -1,11 +1,12 @@
-
 package com.example.SmartTravel.service;
 
 import com.example.SmartTravel.dto.CircuitDto;
 import com.example.SmartTravel.mapper.CircuitMapper;
 import com.example.SmartTravel.entity.Circuit;
 import com.example.SmartTravel.entity.User;
+import com.example.SmartTravel.enums.StatutOffre;
 import com.example.SmartTravel.repository.CircuitRepository;
+import com.example.SmartTravel.repository.OffreRepository;
 import com.example.SmartTravel.repository.UserRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -22,12 +23,15 @@ public class CircuitService {
 
     private final CircuitRepository circuitRepository;
     private final UserRepository userRepository;
+    private final OffreRepository offreRepository;
 
     public CircuitService(
             CircuitRepository circuitRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            OffreRepository offreRepository) {
         this.circuitRepository = circuitRepository;
         this.userRepository = userRepository;
+        this.offreRepository = offreRepository;
     }
 
     // Afficher tous les circuits ou rechercher
@@ -85,7 +89,13 @@ public class CircuitService {
 
         CircuitMapper.copyToEntity(dto, circuit);
 
-        Circuit updated = circuitRepository.save(circuit);
+        Circuit updated = circuitRepository.saveAndFlush(circuit);
+
+        if (updated.getStatut() != StatutOffre.DISPONIBLE) {
+            offreRepository.updateStatutByCircuit(updated.getIdCircuit(), updated.getStatut());
+        }
+
+        offreRepository.reopenByCircuit(updated.getIdCircuit());
 
         return CircuitMapper.toDto(updated);
     }
@@ -94,6 +104,11 @@ public class CircuitService {
     public void delete(Long id) {
 
         Circuit circuit = getOrThrow(id);
+
+        if (offreRepository.existsByCircuit_IdCircuit(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ce circuit est utilisé par une ou plusieurs offres. Supprimez d'abord ces offres.");
+        }
 
         circuitRepository.delete(circuit);
     }
@@ -119,6 +134,8 @@ public class CircuitService {
             );
         }
     }
+
+    @Transactional(readOnly = true)
     public CircuitDto getByIdPublic(Long id) {
         Circuit circuit = circuitRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(

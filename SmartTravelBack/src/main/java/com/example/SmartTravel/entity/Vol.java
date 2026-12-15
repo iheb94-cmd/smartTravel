@@ -3,6 +3,8 @@ package com.example.SmartTravel.entity;
 import com.example.SmartTravel.enums.StatutOffre;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -61,6 +63,15 @@ public class Vol {
     @ManyToOne(optional = false)
     @JoinColumn(name = "agent_id", nullable = false)
     private User agent;
+<<<<<<< HEAD
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @OneToMany(mappedBy = "vol", cascade = CascadeType.REMOVE)
     private List<Offre> offres = new ArrayList<>();
 }
+=======
+    @OneToMany(mappedBy = "vol", cascade = CascadeType.REMOVE)
+    private List<Offre> offres = new ArrayList<>();
+}
+>>>>>>> origin/main

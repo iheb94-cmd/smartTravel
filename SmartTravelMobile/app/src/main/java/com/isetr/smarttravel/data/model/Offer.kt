@@ -15,7 +15,13 @@ data class Offre(
     val dateFin: String,
     val nombrePlaces: Int,
     val prixTotal: Double,
+<<<<<<< HEAD
+    val statut: String,
+    val placesDisponibles: Int? = null,
+    val chambresDisponibles: Int? = null
+=======
     val statut: String
+>>>>>>> origin/main
 )
 data class Hotel(
     val idHotel: Int,
@@ -49,4 +55,8 @@ data class Circuit(
     val servicesInclus: String?,
     val description: String?,
     val image: String?
+<<<<<<< HEAD
 )
+=======
+)
+>>>>>>> origin/main

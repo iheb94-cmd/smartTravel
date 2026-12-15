@@ -1,8 +1,8 @@
-
 package com.example.SmartTravel.service;
 
 import com.example.SmartTravel.dto.OffreDto;
 import com.example.SmartTravel.entity.*;
+import com.example.SmartTravel.enums.StatutOffre;
 import com.example.SmartTravel.mapper.OffreMapper;
 import com.example.SmartTravel.repository.*;
 import org.springframework.http.HttpStatus;
@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Transactional
@@ -110,6 +111,40 @@ public class OffreService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Agent introuvable"));
 
+        // --- Le composant doit être DISPONIBLE (sauf s'il était déjà choisi dans cette offre) ---
+        boolean memeVol = offre.getVol() != null
+                && Objects.equals(offre.getVol().getIdVol(), vol.getIdVol());
+        boolean memeHotel = offre.getHotel() != null
+                && Objects.equals(offre.getHotel().getIdHotel(), hotel.getIdHotel());
+        boolean memeCircuit = offre.getCircuit() != null
+                && Objects.equals(offre.getCircuit().getIdCircuit(), circuit.getIdCircuit());
+
+        if (!memeVol && vol.getStatut() != StatutOffre.DISPONIBLE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Ce vol n'est pas disponible");
+        }
+        if (!memeHotel && hotel.getStatut() != StatutOffre.DISPONIBLE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Cet hôtel n'est pas disponible");
+        }
+        if (!memeCircuit && circuit.getStatut() != StatutOffre.DISPONIBLE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Ce circuit n'est pas disponible");
+        }
+
+        // --- Les places de l'offre ne dépassent pas celles du vol ---
+        if (vol.getNombrePlaces() != null
+                && dto.getNombrePlaces() != null
+                && dto.getNombrePlaces() > vol.getNombrePlaces()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Le nombre de places ne doit pas dépasser celui du vol ("
+                            + vol.getNombrePlaces() + ")");
+        }
+
+        if (dto.getNombrePlaces() != null && dto.getNombrePlaces() <= 0
+                && dto.getStatut() == StatutOffre.DISPONIBLE) {
+            dto.setStatut(StatutOffre.COMPLET);
+        }
         offre.setNomOffre(dto.getNomOffre());
         offre.setVol(vol);
         offre.setHotel(hotel);
@@ -132,6 +167,7 @@ public class OffreService {
                         "Offre introuvable"
                 ));
     }
+
     // Public (visiteur) : toutes les offres
     public List<OffreDto> getAllPublic() {
         return offreRepository.findAll()

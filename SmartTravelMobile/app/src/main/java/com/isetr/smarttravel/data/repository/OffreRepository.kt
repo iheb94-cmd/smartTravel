@@ -8,7 +8,13 @@ import com.isetr.smarttravel.data.remote.RetrofitClient
 
 class OffreRepository(private val api: OfferApi = RetrofitClient.offerApi) {
     suspend fun getOffres(): List<Offre> {
+<<<<<<< HEAD
+        return api.getOffres().filter {
+            it.statut == "DISPONIBLE"
+        }
+=======
         return api.getOffres()
+>>>>>>> origin/main
     }
     suspend fun getOffre(id: Int): Offre{
         return  api.getOffre(id)
@@ -19,6 +25,9 @@ class OffreRepository(private val api: OfferApi = RetrofitClient.offerApi) {
     suspend fun getCircuit(id: Int): Circuit {
         return api.getCircuit(id)
     }
+<<<<<<< HEAD
+=======
     suspend fun getOffres() = api.getOffres()
     suspend fun getOffre(id: Int) = api.getOffre(id)
+>>>>>>> origin/main
 }
