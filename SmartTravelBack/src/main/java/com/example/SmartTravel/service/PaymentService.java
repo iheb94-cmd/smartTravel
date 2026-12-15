@@ -3,16 +3,20 @@ package com.example.SmartTravel.service;
 import com.example.SmartTravel.dto.ConfirmPaymentRequest;
 import com.example.SmartTravel.dto.CreatePaymentIntentRequest;
 import com.example.SmartTravel.dto.PaymentResponse;
+import com.example.SmartTravel.entity.Hotel;
 import com.example.SmartTravel.entity.Offre;
 import com.example.SmartTravel.entity.Payment;
 import com.example.SmartTravel.entity.Reservation;
 import com.example.SmartTravel.entity.User;
+import com.example.SmartTravel.entity.Vol;
 import com.example.SmartTravel.enums.PaymentStatus;
 import com.example.SmartTravel.enums.StatutOffre;
+import com.example.SmartTravel.repository.HotelRepository;
 import com.example.SmartTravel.repository.OffreRepository;
 import com.example.SmartTravel.repository.PaymentRepository;
 import com.example.SmartTravel.repository.ReservationRepository;
 import com.example.SmartTravel.repository.UserRepository;
+import com.example.SmartTravel.repository.VolRepository;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
 import com.stripe.net.RequestOptions;
@@ -35,6 +39,8 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final OffreRepository offreRepository;
+    private final VolRepository volRepository;
+    private final HotelRepository hotelRepository;
     private final UserRepository userRepository;
     private final ReservationRepository reservationRepository;
     private final ReservationService reservationService;
@@ -51,11 +57,15 @@ public class PaymentService {
     public PaymentService(
             PaymentRepository paymentRepository,
             OffreRepository offreRepository,
+            VolRepository volRepository,
+            HotelRepository hotelRepository,
             UserRepository userRepository,
             ReservationRepository reservationRepository,
             ReservationService reservationService) {
         this.paymentRepository = paymentRepository;
         this.offreRepository = offreRepository;
+        this.volRepository = volRepository;
+        this.hotelRepository = hotelRepository;
         this.userRepository = userRepository;
         this.reservationRepository = reservationRepository;
         this.reservationService = reservationService;
@@ -65,10 +75,25 @@ public class PaymentService {
     public PaymentResponse createPaymentIntent(CreatePaymentIntentRequest request, String email) {
         validateStripeConfiguration();
 
+        if (request.getQuantite() == null || request.getQuantite() < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La quantité doit être au moins égale à 1");
+        }
+        int nombreChambres = request.getNombreChambres() == null ? 1 : request.getNombreChambres();
+        if (nombreChambres < 1 || nombreChambres > request.getQuantite()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le nombre de chambres doit être compris entre 1 et le nombre de personnes");
+        }
+
         User user = findUser(email);
         Offre offre = offreRepository.findByIdForUpdate(request.getOffreId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Offre introuvable"));
-        ensureOfferAvailable(offre, request.getQuantite());
+
+        Vol vol = volRepository.findByIdForUpdate(offre.getVol().getIdVol())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vol introuvable"));
+
+        Hotel hotel = hotelRepository.findByIdForUpdate(offre.getHotel().getIdHotel())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Hôtel introuvable"));
+
+        ensureAvailability(offre, vol, hotel, request.getQuantite(), nombreChambres);
 
         Currency currency = getCurrency();
         long amountMinorUnit = calculateAmountMinorUnit(offre.getPrixTotal(), request.getQuantite(), currency);
@@ -81,7 +106,7 @@ public class PaymentService {
         payment.setOffre(offre);
         payment.setAmountMinorUnit(amountMinorUnit);
         payment.setQuantite(request.getQuantite());
-        payment.setNombreChambres(request.getNombreChambres());
+        payment.setNombreChambres(nombreChambres);
         payment.setRemarque(request.getRemarque());
         payment.setCurrency(currency.getCurrencyCode());
 
@@ -190,14 +215,18 @@ public class PaymentService {
                         HttpStatus.UNAUTHORIZED, "Utilisateur introuvable"));
     }
 
-    private void ensureOfferAvailable(Offre offre, Integer quantite) {
+    private void ensureAvailability(Offre offre, Vol vol, Hotel hotel, int quantite, int nombreChambres) {
         if (offre.getStatut() != StatutOffre.DISPONIBLE) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Cette offre n'est plus disponible");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette offre n'est plus disponible");
         }
         if (offre.getNombrePlaces() == null || quantite > offre.getNombrePlaces()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Nombre de places insuffisant");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nombre de places de l'offre insuffisant");
+        }
+        if (vol.getNombrePlaces() == null || quantite > vol.getNombrePlaces()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nombre de places du vol insuffisant");
+        }
+        if (hotel.getNombreChambres() != null && nombreChambres > hotel.getNombreChambres()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nombre de chambres de l'hôtel insuffisant");
         }
     }
 

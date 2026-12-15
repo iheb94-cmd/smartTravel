@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -24,5 +25,11 @@ public class ReservationResponse {
     private String paymentRef;
     private String paymentStatus;
     private String currency;
+    private String statut;
+    private LocalDateTime annuleeAt;
+    private LocalDate dateDebut;
     private LocalDateTime createdAt;
+    private String userNom;
+    private String userPrenom;
+    private String userEmail;
 }

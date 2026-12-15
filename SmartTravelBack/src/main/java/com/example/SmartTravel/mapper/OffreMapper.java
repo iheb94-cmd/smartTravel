@@ -1,4 +1,3 @@
-
 package com.example.SmartTravel.mapper;
 
 import com.example.SmartTravel.dto.OffreDto;
@@ -13,29 +12,31 @@ public class OffreMapper {
         dto.setIdOffre(offre.getIdOffre());
         dto.setNomOffre(offre.getNomOffre());
 
-        // Identifiants des composants associés
-        dto.setVolId(offre.getVol().getIdVol());
-        dto.setHotelId(offre.getHotel().getIdHotel());
-        dto.setCircuitId(offre.getCircuit().getIdCircuit());
+        if (offre.getVol() != null) {
+            dto.setVolId(offre.getVol().getIdVol());
+            dto.setNomVol(
+                    offre.getVol().getNumeroVol()
+                            + " - "
+                            + offre.getVol().getCompagnie()
+            );
+        }
 
-        // Informations principales des composants
-        dto.setNomVol(
-                offre.getVol().getNumeroVol()
-                        + " - "
-                        + offre.getVol().getCompagnie()
-        );
+        if (offre.getHotel() != null) {
+            dto.setHotelId(offre.getHotel().getIdHotel());
+            dto.setNomHotel(offre.getHotel().getNom());
+        }
 
-        dto.setNomHotel(offre.getHotel().getNom());
-        dto.setNomCircuit(offre.getCircuit().getTitre());
+        if (offre.getCircuit() != null) {
+            dto.setCircuitId(offre.getCircuit().getIdCircuit());
+            dto.setNomCircuit(offre.getCircuit().getTitre());
+        }
 
-        // Informations de l'offre
         dto.setPrixTotal(offre.getPrixTotal());
         dto.setDateDebut(offre.getDateDebut());
         dto.setDateFin(offre.getDateFin());
         dto.setNombrePlaces(offre.getNombrePlaces());
         dto.setStatut(offre.getStatut());
 
-        // Informations de l'agent
         if (offre.getAgent() != null) {
             dto.setAgentId(offre.getAgent().getId());
             dto.setAgentNom(
@@ -44,6 +45,15 @@ public class OffreMapper {
                             + offre.getAgent().getNom()
             );
         }
+
+        int placesVol = (offre.getVol() != null && offre.getVol().getNombrePlaces() != null)
+                ? offre.getVol().getNombrePlaces() : Integer.MAX_VALUE;
+        int placesOffre = offre.getNombrePlaces() != null ? offre.getNombrePlaces() : 0;
+        dto.setPlacesDisponibles(Math.min(placesOffre, placesVol));
+
+        int chambresHotel = (offre.getHotel() != null && offre.getHotel().getNombreChambres() != null)
+                ? offre.getHotel().getNombreChambres() : 0;
+        dto.setChambresDisponibles(chambresHotel);
 
         return dto;
     }

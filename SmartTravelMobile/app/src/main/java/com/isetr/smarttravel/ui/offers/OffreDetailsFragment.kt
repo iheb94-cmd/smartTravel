@@ -16,6 +16,7 @@ import androidx.navigation.fragment.findNavController
 import coil.load
 import com.isetr.smarttravel.R
 import com.isetr.smarttravel.data.local.SessionManager
+import com.isetr.smarttravel.data.model.Hotel
 import com.isetr.smarttravel.data.model.Offre
 import com.isetr.smarttravel.data.remote.RetrofitClient
 import com.isetr.smarttravel.databinding.DialogDetailBinding
@@ -32,6 +33,7 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
     }
 
     private var currentOffre: Offre? = null
+    private var currentHotel: Hotel? = null
     private var hasHotel: Boolean = false
 
     private fun imageUrl(path: String?): String? = when {
@@ -98,11 +100,17 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
             } else {
                 val o = currentOffre
                 if (o != null) {
+                    val maxPlaces = if ((o.placesDisponibles ?: 0) > 0) o.placesDisponibles!! else o.nombrePlaces
+                    val maxRooms = currentHotel?.nombreChambres
+                        ?: o.chambresDisponibles
+                        ?: 1
+
                     val args = Bundle().apply {
                         putInt("offreId", o.idOffre)
                         putString("nomOffre", o.nomOffre)
                         putDouble("prixTotal", o.prixTotal)
-                        putInt("nombrePlaces", o.nombrePlaces)
+                        putInt("nombrePlaces", maxPlaces)
+                        putInt("chambresDisponibles", maxRooms)
                         putBoolean("hasHotel", hasHotel || o.hotelId > 0)
                     }
                     findNavController().navigate(R.id.reservationConfigFragment, args)
@@ -123,6 +131,7 @@ class OffreDetailsFragment : Fragment(R.layout.fragment_offre_details) {
                             val c = state.data.circuit
 
                             currentOffre = o
+                            currentHotel = h
                             hasHotel = h != null || o.hotelId > 0
 
                             b.tvNom.text = o.nomOffre

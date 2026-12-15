@@ -15,7 +15,9 @@ data class Offre(
     val dateFin: String,
     val nombrePlaces: Int,
     val prixTotal: Double,
-    val statut: String
+    val statut: String,
+    val placesDisponibles: Int? = null,
+    val chambresDisponibles: Int? = null
 )
 data class Hotel(
     val idHotel: Int,

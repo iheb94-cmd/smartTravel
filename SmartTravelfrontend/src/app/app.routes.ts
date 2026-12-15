@@ -26,6 +26,7 @@ import { OffreList } from './agent/offres/offre-list';
 import { OffreForm } from './agent/offres/offre-form';
 import { OffreDetails } from './agent/offres/offre-details';
 import { DashboardComponent } from './dashboard/dashboard/dashboard';
+import { ReservationsListComponent } from './reservation/reservation/reservation';
 
 export const routes: Routes = [
 
@@ -141,6 +142,12 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     component: DashboardComponent,
+    canActivate: [RoleGuard],
+    data: { roles: ['AGENT_AGENCE','ADMIN'] }
+  },
+  {
+    path: 'reservations',
+    component: ReservationsListComponent,
     canActivate: [RoleGuard],
     data: { roles: ['AGENT_AGENCE','ADMIN'] }
   },
